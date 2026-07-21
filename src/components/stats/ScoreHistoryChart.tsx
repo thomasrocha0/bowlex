@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import {
+  SCORE_HISTORY_TIMEFRAME_OPTIONS,
   buildScoreHistory,
   getScoreHistoryTimeDomain,
   sampleEvenIndices,
@@ -95,7 +96,7 @@ export function ScoreHistoryChart({ games, timeframe, onTimeframeChange }: Score
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Score History</Text>
-        <TimeframeSelect value={timeframe} onChange={handleTimeframeChange} />
+        <TimeframeSelect value={timeframe} options={SCORE_HISTORY_TIMEFRAME_OPTIONS} onChange={handleTimeframeChange} />
       </View>
 
       {points.length === 0 ? (

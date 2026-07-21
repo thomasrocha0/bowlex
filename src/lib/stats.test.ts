@@ -1,4 +1,4 @@
-import { calculateStats } from "./stats";
+import { calculateStats, gameStatUnits } from "./stats";
 import type { GameWithFrames } from "../types";
 
 function makeGame(id: string, frameRolls: number[][]): GameWithFrames {
@@ -24,9 +24,9 @@ const ONE_STRIKE_THEN_GUTTER = [[10], ...Array.from({ length: 9 }, () => [0, 0])
 
 describe("calculateStats", () => {
   it("returns zeroed stats when there are no games", () => {
-    expect(calculateStats([])).toEqual({
-      averageScore: 0,
-      highGame: 0,
+    expect(calculateStats(gameStatUnits([]))).toEqual({
+      average: 0,
+      high: 0,
       averagePins: 0,
       strikePercentage: 0,
       sparePercentage: 0,
@@ -36,9 +36,9 @@ describe("calculateStats", () => {
 
   it("ignores in-progress games that don't have all 10 frames", () => {
     const incomplete = makeGame("g1", [[10], [3, 4]]);
-    expect(calculateStats([incomplete])).toEqual({
-      averageScore: 0,
-      highGame: 0,
+    expect(calculateStats(gameStatUnits([incomplete]))).toEqual({
+      average: 0,
+      high: 0,
       averagePins: 0,
       strikePercentage: 0,
       sparePercentage: 0,
@@ -48,9 +48,9 @@ describe("calculateStats", () => {
 
   it("scores a single gutter game as all zeros except a 100% open rate", () => {
     const game = makeGame("g1", ALL_GUTTER);
-    expect(calculateStats([game])).toEqual({
-      averageScore: 0,
-      highGame: 0,
+    expect(calculateStats(gameStatUnits([game]))).toEqual({
+      average: 0,
+      high: 0,
       averagePins: 0,
       strikePercentage: 0,
       sparePercentage: 0,
@@ -62,9 +62,9 @@ describe("calculateStats", () => {
     const gutterGame = makeGame("g1", ALL_GUTTER); // score 0
     const strikeGame = makeGame("g2", ONE_STRIKE_THEN_GUTTER); // score 10
 
-    expect(calculateStats([gutterGame, strikeGame])).toEqual({
-      averageScore: 5,
-      highGame: 10,
+    expect(calculateStats(gameStatUnits([gutterGame, strikeGame]))).toEqual({
+      average: 5,
+      high: 10,
       averagePins: 0.5, // 10 total pins / 20 frames
       strikePercentage: 5, // 1 strike / 20 frames
       sparePercentage: 0,

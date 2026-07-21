@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SCORE_HISTORY_TIMEFRAME_OPTIONS, type ScoreHistoryTimeframe } from "../../lib/scoreHistory";
 import { scoreHistoryChartColors } from "./scoreHistoryChartColors";
 
-interface TimeframeSelectProps {
-  value: ScoreHistoryTimeframe;
-  onChange: (value: ScoreHistoryTimeframe) => void;
+interface TimeframeOption<T extends string> {
+  value: T;
+  label: string;
 }
 
-export function TimeframeSelect({ value, onChange }: TimeframeSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectedOption = SCORE_HISTORY_TIMEFRAME_OPTIONS.find((option) => option.value === value);
+interface TimeframeSelectProps<T extends string> {
+  value: T;
+  options: TimeframeOption<T>[];
+  onChange: (value: T) => void;
+}
 
-  const handleSelect = (next: ScoreHistoryTimeframe) => {
+export function TimeframeSelect<T extends string>({ value, options, onChange }: TimeframeSelectProps<T>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectedOption = options.find((option) => option.value === value);
+
+  const handleSelect = (next: T) => {
     onChange(next);
     setIsOpen(false);
   };
@@ -28,7 +33,7 @@ export function TimeframeSelect({ value, onChange }: TimeframeSelectProps) {
         <>
           <Pressable style={styles.backdrop} onPress={() => setIsOpen(false)} />
           <View style={styles.menu}>
-            {SCORE_HISTORY_TIMEFRAME_OPTIONS.map((option) => (
+            {options.map((option) => (
               <TouchableOpacity key={option.value} style={styles.menuItem} onPress={() => handleSelect(option.value)}>
                 <Text style={[styles.menuItemLabel, value === option.value && styles.menuItemLabelActive]}>
                   {option.label}
