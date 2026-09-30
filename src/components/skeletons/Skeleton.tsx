@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Animated, StyleSheet, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
-import { Palette } from "../Palette";
+import { Animated, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
+import { styles } from "./SkeletonStylings";
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -28,7 +28,3 @@ export function Skeleton({ width = "100%", height = 14, borderRadius = 4, style 
 
   return <Animated.View style={[styles.base, { width, height, borderRadius, opacity }, style]} />;
 }
-
-const styles = StyleSheet.create({
-  base: { backgroundColor: Palette["grey-200"] },
-});

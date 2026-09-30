@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { Button } from "../../components/Button";
-import { Palette } from "../../components/Palette";
 import { AddGamesModal } from "../../components/games/AddGamesModal";
 import { GamesTable } from "../../components/games/GamesTable";
 import { useGames } from "../../hooks/games/useGames";
 import { useSession } from "../../hooks/auth/useSession";
 import type { GamesSortOption } from "../../lib/gamesSort";
 import { useGamesStore } from "../../store/useGamesStore";
+import { styles, gamesListScreenColors } from "./GamesListScreenStylings";
 
 export function GamesListScreen() {
   const { session } = useSession();
@@ -32,7 +32,7 @@ export function GamesListScreen() {
       </View>
 
       {isLoading ? (
-        <ActivityIndicator style={styles.loading} color={Palette["grey-500"]} />
+        <ActivityIndicator style={styles.loading} color={gamesListScreenColors.loadingIndicator} />
       ) : games.length === 0 ? (
         <Text style={styles.emptyMessage}>No games logged.</Text>
       ) : (
@@ -43,11 +43,3 @@ export function GamesListScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Palette["grey-50"], padding: 16, gap: 16 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between"},
-  title: { fontSize: 20, fontWeight: "600" },
-  loading: { marginTop: 32 },
-  emptyMessage: { textAlign: "center", marginTop: 32, color: Palette["grey-500"] },
-});

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
-import { statTileColors } from "./statTileColors";
+import { Text, View } from "react-native";
+import { styles } from "./StatTileStylings";
 
 interface StatTileProps {
   /** The headline value, e.g. "185" or "72%". Fits ~5 characters without wrapping. */
@@ -20,32 +20,3 @@ export function StatTile({ value, label }: StatTileProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignSelf: "flex-start",
-    backgroundColor: statTileColors.background,
-    borderColor: statTileColors.border,
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
-    gap: 4,
-    width: 120
-  },
-  value: {
-    minWidth: 80,
-    fontSize: 28,
-    fontWeight: "700",
-    color: statTileColors.value,
-    textAlign: "left",
-  },
-  label: {
-    alignSelf: "flex-end",
-    maxWidth: 180,
-    fontSize: 11,
-    fontWeight: "300",
-    color: statTileColors.label,
-    paddingHorizontal: 8,
-  },
-});

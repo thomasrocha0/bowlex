@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { useAcceptFriendRequest } from "../../hooks/friendships/useAcceptFriendRequest";
@@ -7,7 +7,7 @@ import { useRemoveFriendship } from "../../hooks/friendships/useRemoveFriendship
 import { useSendFriendRequest } from "../../hooks/friendships/useSendFriendRequest";
 import { useUnblockUser } from "../../hooks/blocks/useUnblockUser";
 import type { ProfileRow, RelationshipStatus } from "../../types";
-import { manageFriendModalColors } from "./manageFriendModalColors";
+import { styles } from "./ManageFriendModalStylings";
 
 interface ManageFriendModalProps {
   visible: boolean;
@@ -116,8 +116,3 @@ export function ManageFriendModal({ visible, onClose, profile, relationship, myP
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { gap: 12 },
-  error: { color: manageFriendModalColors.error },
-});

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { tabsColors } from "./tabsColors";
+import { Text, TouchableOpacity, View } from "react-native";
+import { styles, tabsColors } from "./TabsStylings";
 
 interface TabOption<T extends string> {
   value: T;
@@ -33,15 +33,3 @@ export function Tabs<T extends string>({ options, value, onChange }: TabsProps<T
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flexDirection: "row", gap: 8 },
-  tab: { 
-    borderRadius: 8, 
-    paddingVertical: 6, 
-    paddingHorizontal: 12, 
-    height: 36,
-    justifyContent: "center"
-  },
-  label: { fontSize: 13, fontWeight: "700" },
-});

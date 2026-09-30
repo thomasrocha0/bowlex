@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, type ViewStyle } from "react-native";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { parseGameInput } from "../../lib/frameNotation";
 import { DEFAULT_GAME_COUNT, MAX_GAMES_PER_SERIES } from "../../lib/gamesConfig";
 import { useCreateSeriesWithGames } from "../../hooks/games/useCreateSeriesWithGames";
-import { addGamesModalColors } from "./addGamesModalColors";
 import { GameInput } from "./GameInput";
+import { styles } from "./AddGamesModalStylings";
 
 interface AddGamesModalProps {
   visible: boolean;
@@ -154,55 +154,3 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { 
-    height: "70%",
-    backgroundColor: addGamesModalColors.cardBackground,
-  },
-  scroll: {
-    flex: 1,
-    ...Platform.select<ViewStyle>({ web: { scrollbarGutter: "stable" } as ViewStyle }),
-  },
-  content: { gap: 16 },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    padding: 16,
-    zIndex: 1,
-    elevation: 8,
-    backgroundColor: addGamesModalColors.footerBackground,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: addGamesModalColors.label,
-    borderRadius: 16,
-  },
-  submitButton: { alignSelf: "stretch" },
-  field: { gap: 6 },
-  label: { fontSize: 13, fontWeight: "600", color: addGamesModalColors.label },
-  dateInput: {
-    borderWidth: 1,
-    borderColor: addGamesModalColors.label,
-    borderRadius: 8,
-    padding: 10,
-  },
-  dateInputError: {
-    borderColor: addGamesModalColors.error,
-  },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 16 },
-  stepperButton: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: addGamesModalColors.stepperButton,
-    paddingHorizontal: 8,
-  },
-  stepperCount: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: addGamesModalColors.stepperCount,
-    minWidth: 24,
-    textAlign: "center",
-  },
-  error: { color: addGamesModalColors.error },
-});

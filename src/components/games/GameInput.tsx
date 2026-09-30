@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, Text, TextInput, View } from "react-native";
 import { parseFrameInput, parseGameInput } from "../../lib/frameNotation";
 import { calculateFrameScores } from "../../lib/scoring";
 import { FrameInput } from "./FrameInput";
-import { gameColors } from "./gameColors";
+import { styles } from "./GameInputStylings";
 
 interface GameInputProps {
   gameNumber: number;
@@ -109,21 +109,3 @@ export function GameInput({ gameNumber, boxChars, onChangeBoxChars }: GameInputP
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: gameColors.background,
-    borderRadius: 12,
-    padding: 12,
-    gap: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  gameLabel: { fontSize: 15, fontWeight: "600", color: gameColors.label },
-  totalScore: { fontSize: 18, fontWeight: "700", color: gameColors.totalScore },
-  framesRow: { flexDirection: "row", gap: 6 },
-});

@@ -1,6 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity } from "react-native";
 import type { ProfileRow } from "../../types";
-import { friendRowColors } from "./friendRowColors";
+import { styles } from "./FriendRowStylings";
 
 interface FriendRowProps {
   profile: ProfileRow;
@@ -17,16 +17,3 @@ export function FriendRow({ profile, onPress }: FriendRowProps) {
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: friendRowColors.border,
-  },
-  username: { fontSize: 15, fontWeight: "600", color: friendRowColors.username },
-  chevron: { fontSize: 18, color: friendRowColors.chevron },
-});

@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Dimensions, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { StatTile } from "../../components/StatTile";
 import { ScoreHistoryChart } from "../../components/stats/ScoreHistoryChart";
 import { SeriesHistoryChart } from "../../components/stats/SeriesHistoryChart";
-import { Palette } from "../../components/Palette"
-import { createHorizontalScrollStyles } from "../../components/horizontalScrollStyles";
 import { useSession } from "../../hooks/auth/useSession";
 import { useGames } from "../../hooks/games/useGames";
 import { useGamesStore } from "../../store/useGamesStore";
@@ -12,9 +10,7 @@ import { calculateStats, gameStatUnits } from "../../lib/stats";
 import { filterGamesByTimeframe, type ScoreHistoryTimeframe } from "../../lib/scoreHistory";
 import { groupCompleteGamesBySeries, seriesStatUnits } from "../../lib/series";
 import { filterSeriesByTimeframe, type SeriesHistoryTimeframe } from "../../lib/seriesHistory";
-
-const TILE_GAP = Dimensions.get("window").width * 0.05;
-const scrollStyles = createHorizontalScrollStyles(TILE_GAP);
+import { styles, scrollStyles } from "./StatsScreenStylings";
 
 export function StatsScreen() {
   const { session } = useSession();
@@ -69,32 +65,3 @@ export function StatsScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: Palette["grey-50"],
-  },
-  container: {
-    flexDirection: "column",
-    justifyContent: "flex-start",
-    flexWrap: "wrap",
-    gap: 10,
-    paddingVertical: 20,
-  },
-  tileContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 10,
-    paddingVertical: 20,
-  },
-  chartContainer: {
-    alignItems: "center",
-    paddingHorizontal: 10,
-  },
-  title: { fontSize: 20, fontWeight: "600" },
-  tileScroll: {
-    marginTop: 20,
-  },
-});

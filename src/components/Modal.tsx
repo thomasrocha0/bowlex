@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
-import { modalColors } from "./modalColors";
+import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
+import { styles } from "./ModalStylings";
 
 interface ModalProps {
   visible: boolean;
@@ -37,38 +37,3 @@ export function Modal({ visible, onClose, title, cardStyle, children }: ModalPro
     </RNModal>
   );
 }
-
-const styles = StyleSheet.create({
-  keyboardAvoiding: {
-    flex: 1,
-  },
-  backdrop: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: modalColors.backdrop,
-  },
-  card: {
-    maxHeight: "85%",
-    backgroundColor: modalColors.cardBackground,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    padding: 16,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  title: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: "600",
-    color: modalColors.title,
-  },
-  close: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: modalColors.close,
-  },
-});

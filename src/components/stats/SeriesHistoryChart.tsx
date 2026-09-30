@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import {
   SERIES_HISTORY_TIMEFRAME_OPTIONS,
@@ -9,8 +9,18 @@ import {
 } from "../../lib/seriesHistory";
 import { sampleEvenIndices } from "../../lib/scoreHistory";
 import type { SeriesGroup } from "../../lib/series";
-import { scoreHistoryChartColors } from "./scoreHistoryChartColors";
 import { TimeframeSelect } from "./TimeframeSelect";
+import {
+  styles,
+  MIN_CHART_WIDTH,
+  CHART_HEIGHT,
+  CHART_PADDING,
+  INNER_HEIGHT,
+  HIT_TARGET_SIZE,
+  TOOLTIP_WIDTH,
+  TOOLTIP_HEIGHT,
+} from "./SeriesHistoryChartStylings";
+import { scoreHistoryChartColors } from "./ScoreHistoryChartStylings";
 
 interface SeriesHistoryChartProps {
   seriesGroups: SeriesGroup[];
@@ -18,15 +28,8 @@ interface SeriesHistoryChartProps {
   onTimeframeChange: (timeframe: SeriesHistoryTimeframe) => void;
 }
 
-const MIN_CHART_WIDTH = 220;
-const CHART_HEIGHT = 220;
-const CHART_PADDING = { top: 16, right: 12, bottom: 24, left: 34 };
-const INNER_HEIGHT = CHART_HEIGHT - CHART_PADDING.top - CHART_PADDING.bottom;
 const GUIDE_LINE_STEP = 100;
 const MAX_INTERACTIVE_POINTS = 10;
-const HIT_TARGET_SIZE = 24;
-const TOOLTIP_WIDTH = 100;
-const TOOLTIP_HEIGHT = 42;
 
 function formatDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -179,56 +182,3 @@ export function SeriesHistoryChart({ seriesGroups, timeframe, onTimeframeChange 
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: scoreHistoryChartColors.background,
-    borderColor: scoreHistoryChartColors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    zIndex: 20,
-  },
-  title: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: scoreHistoryChartColors.title,
-  },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyText: {
-    color: scoreHistoryChartColors.empty,
-    fontSize: 13,
-  },
-  hitTarget: {
-    position: "absolute",
-    width: HIT_TARGET_SIZE,
-    height: HIT_TARGET_SIZE,
-  },
-  tooltip: {
-    position: "absolute",
-    width: TOOLTIP_WIDTH,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    backgroundColor: scoreHistoryChartColors.tooltipBackground,
-    alignItems: "center",
-  },
-  tooltipScore: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: scoreHistoryChartColors.tooltipText,
-  },
-  tooltipDate: {
-    fontSize: 10,
-    color: scoreHistoryChartColors.tooltipText,
-  },
-});

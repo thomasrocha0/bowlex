@@ -1,8 +1,8 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import type { ProfileRow, RelationshipStatus } from "../../types";
 import { FriendRow } from "./FriendRow";
 import { FriendRowSkeleton } from "../skeletons/FriendRowSkeleton";
-import { friendsTableColors } from "./friendsTableColors";
+import { styles } from "./FriendsTableStylings";
 
 export type FriendsTableMode =
   | "friends"
@@ -63,18 +63,3 @@ export function FriendsTable({
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    backgroundColor: friendsTableColors.background,
-    borderColor: friendsTableColors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  empty: {
-    color: friendsTableColors.empty,
-    textAlign: "center",
-    marginTop: 24,
-  },
-});

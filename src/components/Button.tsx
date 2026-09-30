@@ -1,5 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
-import { buttonColors } from "./buttonColors";
+import { ActivityIndicator, Text, TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
+import { styles, buttonColors, SIZE_STYLES } from "./ButtonStylings";
 
 export type ButtonVariant = "primary" | "secondary" | "danger";
 export type ButtonSize = "small" | "medium" | "large";
@@ -14,12 +14,6 @@ interface ButtonProps {
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
 }
-
-const SIZE_STYLES: Record<ButtonSize, { paddingVertical: number; paddingHorizontal: number; fontSize: number }> = {
-  small: { paddingVertical: 6, paddingHorizontal: 12, fontSize: 13 },
-  medium: { paddingVertical: 12, paddingHorizontal: 20, fontSize: 15 },
-  large: { paddingVertical: 16, paddingHorizontal: 28, fontSize: 17 },
-};
 
 export function Button({ label, onPress, variant = "primary", size = "medium", disabled, loading, style }: ButtonProps) {
   const colors = buttonColors[variant];
@@ -50,15 +44,3 @@ export function Button({ label, onPress, variant = "primary", size = "medium", d
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  label: {
-    fontWeight: "600",
-  },
-});

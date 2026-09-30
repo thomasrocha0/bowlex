@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 import { calculateFrameScores } from "../../lib/scoring";
 import { FrameDisplay } from "./FrameDisplay";
-import { gameColors } from "./gameColors";
+import { styles } from "./GameDisplayStylings";
 
 interface GameDisplayProps {
   /** 10 frames, sorted by frame_number, already-numeric rolls. */
@@ -33,12 +33,3 @@ export function GameDisplay({ frames, scale = 1 }: GameDisplayProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { gap: 4 },
-  gameLabel: { fontSize: 12, fontWeight: "600", color: gameColors.label },
-  framesRow: { 
-    flexDirection: "row", 
-    gap: 4
-  },
-});

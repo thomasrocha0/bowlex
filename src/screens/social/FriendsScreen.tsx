@@ -1,17 +1,14 @@
 import { useMemo, useState } from "react";
 import {
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from "react-native";
-import { Palette } from "../../components/Palette";
 import {
   FriendsTable,
   type FriendsTableMode,
   type FriendsTableRow,
 } from "../../components/social/FriendsTable";
-import { friendsTableColors } from "../../components/social/friendsTableColors";
 import { ManageFriendModal } from "../../components/social/ManageFriendModal";
 import { SearchBar } from "../../components/social/SearchBar";
 import { Tabs } from "../../components/social/Tabs";
@@ -23,6 +20,7 @@ import { useSearchUsers } from "../../hooks/profiles/useSearchUsers";
 import { useSession } from "../../hooks/auth/useSession";
 import { getOtherProfile, getRelationshipStatus } from "../../lib/friendships";
 import type { BlockWithProfile, FriendshipRow } from "../../types";
+import { styles } from "./FriendsScreenStylings";
 
 type MainTab = "friends" | "pending" | "blocked";
 
@@ -233,46 +231,3 @@ export function FriendsScreen() {
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Palette["grey-50"],
-    padding: 16,
-    gap: 12,
-  },
-  searchWrapper: { 
-    zIndex: 20, 
-    flexDirection: "row" , 
-    gap: 12, 
-    alignItems: "center" 
-  },
-  searchOverlay: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
-    marginTop: 4,
-    maxHeight: 280,
-    zIndex: 20,
-    elevation: 6,
-    backgroundColor: friendsTableColors.background,
-    borderColor: friendsTableColors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-  },
-  tabsRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  tabsColumn: { gap: 8 },
-  pendingTables: { flex: 1, gap: 12 },
-  tableSection: { flex: 1, gap: 8, minHeight: 0 },
-  tableTitle: { fontSize: 14, fontWeight: "700", color: Palette["grey-700"] },
-});

@@ -1,6 +1,7 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { FRAME_BOX_CHAR_PATTERN, type FrameInputStatus } from "../../lib/frameNotation";
-import { frameColors } from "./frameColors";
+import { styles, BASE_SIZES } from "./FrameInputStylings";
+import { frameColors } from "./FrameDisplayStylings";
 
 
 /** Everything GameInput already derives from parseFrameInput for one frame, bundled to keep FrameInputProps short. */
@@ -46,9 +47,9 @@ export function FrameInput({
 }: FrameInputProps) {
   const { status, expectedBoxCount, filledBoxCount, error, frameScore } = frame;
   const sizeStyle = {
-    boxSize: 30 * scale,
-    fontSize: 15 * scale,
-    scoreFontSize: 12 * scale
+    boxSize: BASE_SIZES.box * scale,
+    fontSize: BASE_SIZES.font * scale,
+    scoreFontSize: BASE_SIZES.scoreFont * scale
   };
   const borderColor = status === "invalid" ? frameColors.invalidBorder : frameColors.border;
 
@@ -112,28 +113,3 @@ export function FrameInput({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { 
-    alignItems: "center", 
-    gap: 2,
-    borderWidth: 1,
-    borderColor: frameColors.border,
-    padding: 2,
-    borderRadius: 6,
-  },
-  frameNumber: { fontSize: 10, color: frameColors.text },
-  boxesRow: { 
-    flexDirection: "row", 
-    gap: 2,
-  },
-  box: {
-    borderWidth: 1,
-    borderRadius: 6,
-    textAlign: "center",
-    padding: 0,
-    color: frameColors.text,
-  },
-  score: { color: frameColors.score, fontWeight: "600", minHeight: 14 },
-  error: { color: frameColors.error, fontSize: 9, maxWidth: 70, textAlign: "center" },
-});

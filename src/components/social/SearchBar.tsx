@@ -1,5 +1,5 @@
-import { StyleSheet, TextInput } from "react-native";
-import { searchBarColors } from "./searchBarColors";
+import { TextInput } from "react-native";
+import { styles, searchBarColors } from "./SearchBarStylings";
 
 interface SearchBarProps {
   value: string;
@@ -25,17 +25,3 @@ export function SearchBar({ value, onChangeText, placeholder, onSubmit }: Search
     />
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    width: 200,
-    borderWidth: 1,
-    borderColor: searchBarColors.border,
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    color: searchBarColors.text,
-    backgroundColor: searchBarColors.background,
-  },
-});

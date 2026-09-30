@@ -1,6 +1,6 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Skeleton } from "./Skeleton";
-import { friendRowColors } from "../social/friendRowColors";
+import { styles } from "./FriendRowSkeletonStylings";
 
 /** Placeholder shown in place of FriendRow while its data is still loading. */
 export function FriendRowSkeleton() {
@@ -10,13 +10,3 @@ export function FriendRowSkeleton() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-  },
-});
