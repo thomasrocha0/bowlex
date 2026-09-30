@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
 import { buttonColors } from "./buttonColors";
 
 export type ButtonVariant = "primary" | "secondary" | "danger";
@@ -12,6 +12,7 @@ interface ButtonProps {
   disabled?: boolean;
   /** Shows a spinner in place of the label and implies disabled. */
   loading?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 const SIZE_STYLES: Record<ButtonSize, { paddingVertical: number; paddingHorizontal: number; fontSize: number }> = {
@@ -20,7 +21,7 @@ const SIZE_STYLES: Record<ButtonSize, { paddingVertical: number; paddingHorizont
   large: { paddingVertical: 16, paddingHorizontal: 28, fontSize: 17 },
 };
 
-export function Button({ label, onPress, variant = "primary", size = "medium", disabled, loading }: ButtonProps) {
+export function Button({ label, onPress, variant = "primary", size = "medium", disabled, loading, style }: ButtonProps) {
   const colors = buttonColors[variant];
   const sizeStyle = SIZE_STYLES[size];
   const isDisabled = disabled || loading;
@@ -38,6 +39,7 @@ export function Button({ label, onPress, variant = "primary", size = "medium", d
           paddingHorizontal: sizeStyle.paddingHorizontal,
           opacity: isDisabled ? 0.5 : 1,
         },
+        style,
       ]}
     >
       {loading ? (

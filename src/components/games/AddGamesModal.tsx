@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, type ViewStyle } from "react-native";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { parseGameInput } from "../../lib/frameNotation";
@@ -37,6 +37,7 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   const [gameCount, setGameCount] = useState(DEFAULT_GAME_COUNT);
   const [bowledAtInput, setBowledAtInput] = useState(todayIsoDate);
   const [isDateTouched, setIsDateTouched] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(0);
   const [gamesBoxChars, setGamesBoxChars] = useState<string[][][]>(() =>
     Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameBoxChars)
   );
@@ -96,8 +97,12 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   };
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Add Games">
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Modal visible={visible} onClose={onClose} title="Add Games" cardStyle={styles.card}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: footerHeight + 16 }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.field}>
           <Text style={styles.label}>Date</Text>
           <TextInput
@@ -135,15 +140,45 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
         ))}
 
         {createSeries.isError && <Text style={styles.error}>{createSeries.error.message}</Text>}
-
-        <Button label="Submit" onPress={handleSubmit} disabled={!canSubmit} loading={createSeries.isPending} />
       </ScrollView>
+
+      <View style={styles.footer} onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}>
+        <Button
+          label="Submit"
+          onPress={handleSubmit}
+          disabled={!canSubmit}
+          loading={createSeries.isPending}
+          style={styles.submitButton}
+        />
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 16, paddingBottom: 24 },
+  card: { 
+    height: "70%",
+    backgroundColor: addGamesModalColors.cardBackground,
+  },
+  scroll: {
+    flex: 1,
+    ...Platform.select<ViewStyle>({ web: { scrollbarGutter: "stable" } as ViewStyle }),
+  },
+  content: { gap: 16 },
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: 16,
+    zIndex: 1,
+    elevation: 8,
+    backgroundColor: addGamesModalColors.footerBackground,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: addGamesModalColors.label,
+    borderRadius: 16,
+  },
+  submitButton: { alignSelf: "stretch" },
   field: { gap: 6 },
   label: { fontSize: 13, fontWeight: "600", color: addGamesModalColors.label },
   dateInput: {

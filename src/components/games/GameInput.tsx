@@ -113,11 +113,14 @@ export function GameInput({ gameNumber, boxChars, onChangeBoxChars }: GameInputP
 const styles = StyleSheet.create({
   container: {
     backgroundColor: gameColors.background,
-    borderColor: gameColors.border,
-    borderWidth: 1,
     borderRadius: 12,
     padding: 12,
     gap: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   gameLabel: { fontSize: 15, fontWeight: "600", color: gameColors.label },

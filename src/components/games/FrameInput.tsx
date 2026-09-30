@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: frameColors.border,
     padding: 2,
-    borderRadius: 4,
+    borderRadius: 6,
   },
   frameNumber: { fontSize: 10, color: frameColors.text },
   boxesRow: { 
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   box: {
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: 6,
     textAlign: "center",
     padding: 0,
     color: frameColors.text,

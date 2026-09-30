@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
 import { modalColors } from "./modalColors";
 
 interface ModalProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  cardStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
 
@@ -15,12 +16,12 @@ interface ModalProps {
  * built-in scrolling -- callers wrap their own content in a ScrollView when
  * needed, since not every use of Modal will.
  */
-export function Modal({ visible, onClose, title, children }: ModalProps) {
+export function Modal({ visible, onClose, title, cardStyle, children }: ModalProps) {
   return (
     <RNModal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.keyboardAvoiding} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Pressable style={styles.backdrop} onPress={onClose}>
-          <Pressable style={styles.card}>
+          <Pressable style={[styles.card, cardStyle]}>
             <View style={styles.header}>
               <Text style={styles.title} numberOfLines={1}>
                 {title}
