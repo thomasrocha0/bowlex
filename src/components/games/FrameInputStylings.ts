@@ -27,4 +27,5 @@ export const styles = StyleSheet.create({
   },
   score: { color: frameColors.score, fontWeight: "600", minHeight: 14 },
   error: { color: frameColors.error, fontSize: 9, maxWidth: 70, textAlign: "center" },
+  errorHidden: { opacity: 0 },
 });

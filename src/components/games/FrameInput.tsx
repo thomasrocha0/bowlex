@@ -51,6 +51,7 @@ export function FrameInput({
     fontSize: BASE_SIZES.font * scale,
     scoreFontSize: BASE_SIZES.scoreFont * scale
   };
+  const isInvalid = status === "invalid" && Boolean(error);
   const borderColor = status === "invalid" ? frameColors.invalidBorder : frameColors.border;
 
   // A resolved frame (e.g. a strike in frames 1-9) leaves trailing boxes
@@ -105,11 +106,13 @@ export function FrameInput({
       <Text style={[styles.score, { fontSize: sizeStyle.scoreFontSize }]} numberOfLines={1}>
         {frameScore ?? ""}
       </Text>
-      {status === "invalid" && error && (
-        <Text style={styles.error} numberOfLines={1}>
+      <Text
+        style={[styles.error, !isInvalid && styles.errorHidden]}
+        numberOfLines={1}
+        aria-hidden={!isInvalid}
+      >
         {"Invalid Frame"}
-        </Text>
-      )}
+      </Text>
     </View>
   );
 }

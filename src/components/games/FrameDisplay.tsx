@@ -20,18 +20,24 @@ function formatRolls(frameNumber: number, rolls: number[]): string[] {
   const targetLength = frameNumber === FRAMES_PER_GAME ? 3 : 2;
   const chars: string[] = [];
   let pinsRemaining = PINS;
+  let isFirstBall = true;
 
   for (const roll of rolls) {
-    if (roll === PINS && pinsRemaining === PINS) {
+    if (isFirstBall && roll === PINS) {
       chars.push("X");
-      pinsRemaining = PINS;
-    } else if (pinsRemaining !== PINS && roll === pinsRemaining) {
+    } else if (!isFirstBall && roll === pinsRemaining) {
       chars.push("/");
       pinsRemaining = PINS;
+      isFirstBall = true;
     } else {
       chars.push(roll === 0 ? "-" : String(roll));
-      pinsRemaining -= roll;
-      if (pinsRemaining === 0) pinsRemaining = PINS;
+      if (isFirstBall) {
+        pinsRemaining -= roll;
+        isFirstBall = false;
+      } else {
+        pinsRemaining = PINS;
+        isFirstBall = true;
+      }
     }
   }
 

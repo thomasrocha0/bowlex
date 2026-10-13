@@ -85,7 +85,7 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
       {
         profileId,
         bowledAt: new Date(bowledAtInput).toISOString(),
-        games: parsedGames.map((game) => game.rolls),
+        games: parsedGames.map((game) => game.runningFrames),
       },
       {
         onSuccess: () => {

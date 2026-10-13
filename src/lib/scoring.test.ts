@@ -128,6 +128,21 @@ describe("calculateGameScore", () => {
   });
 });
 
+describe("calculateGameScore with a variable number of frames", () => {
+  it("is 0 with no frames entered", () => {
+    expect(calculateGameScore([])).toBe(0);
+  });
+
+  it("is the running total through the last scorable frame", () => {
+    expect(calculateGameScore([[3, 4], [10], [5, 2]])).toBe(31);
+  });
+
+  it("doesn't count a strike whose bonus rolls haven't been entered yet", () => {
+    expect(calculateGameScore([[3, 4], [10]])).toBe(7);
+    expect(calculateGameScore([[3, 4], [10], [10]])).toBe(7);
+  });
+});
+
 describe("calculateFrameScores", () => {
   it("matches calculateGameScore's total at the 10th frame for a complete game", () => {
     const frames = [
@@ -165,6 +180,19 @@ describe("calculateFrameScores", () => {
     expect(scores.slice(0, 8)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
     expect(scores[8]).toBeNull();
     expect(scores[9]).toBeNull();
+  });
+
+  it("returns one entry per frame passed in, for a partial running game", () => {
+    expect(calculateFrameScores([[3, 4], [10], [5, 2]])).toEqual([7, 24, 31]);
+  });
+
+  it("leaves a trailing strike or spare unscored until its bonus rolls arrive", () => {
+    expect(calculateFrameScores([[3, 4], [6, 4]])).toEqual([7, null]);
+    expect(calculateFrameScores([[3, 4], [6, 4], [8, 1]])).toEqual([7, 25, 34]);
+  });
+
+  it("returns an empty array for no frames", () => {
+    expect(calculateFrameScores([])).toEqual([]);
   });
 
   it("resolves every frame immediately for a game with no marks", () => {

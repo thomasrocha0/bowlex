@@ -21,6 +21,7 @@ export const styles = StyleSheet.create({
     elevation: 4,
   },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   gameLabel: { fontSize: 15, fontWeight: "600", color: gameColors.label },
   totalScore: { fontSize: 18, fontWeight: "700", color: gameColors.totalScore },
   framesRow: { flexDirection: "row", gap: 6 },

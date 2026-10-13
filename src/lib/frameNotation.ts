@@ -26,111 +26,138 @@ export interface FrameInputParseResult {
 export interface GameInputParseResult {
   /** Always length 10, one result per frame. */
   frames: FrameInputParseResult[];
+  /**
+   * The running game: each frame's rolls, in order, up to (not including)
+   * the first frame that isn't complete. A frame only joins once it's
+   * validated, so this is always safe to hand straight to the scoring
+   * functions -- and it's exactly what gets submitted once all 10 are in.
+   */
+  runningFrames: number[][];
   isComplete: boolean;
-  /** Per-frame numeric rolls; an empty array for any frame that isn't complete. */
-  rolls: number[][];
 }
 
-function frameBoxCount(frameNumber: number, rolls: number[]): number {
-  if (frameNumber !== FRAMES_PER_GAME) return 2;
-  const earnedBonusRoll = rolls[0] === PINS || (rolls.length >= 2 && rolls[0] + rolls[1] === PINS);
-  return earnedBonusRoll ? 3 : 2;
+type RollRead = { roll: number } | { error: string };
+
+/**
+ * Decodes one box against the rack it's thrown at. `isFirstBall` is tracked
+ * separately rather than inferred from `pinsStanding === PINS`, since a
+ * gutter first ball ("0") also leaves all 10 pins standing -- "0" then "/" is
+ * a valid spare, and "0" then "X" isn't.
+ */
+function readRoll(box: string, pinsStanding: number, isFirstBall: boolean): RollRead {
+  if (!FRAME_BOX_CHAR_PATTERN.test(box)) {
+    return { error: 'Only 0-9, "X", and "/" are allowed.' };
+  }
+  if (box === "X") {
+    return isFirstBall ? { roll: PINS } : { error: '"X" is only allowed on a frame\'s first roll -- use "/" for a spare.' };
+  }
+  if (box === "/") {
+    return isFirstBall ? { error: '"/" can\'t be the first roll of a frame.' } : { roll: pinsStanding };
+  }
+  const digit = Number(box);
+  return digit > pinsStanding ? { error: "Can't knock down more pins than are standing." } : { roll: digit };
 }
 
-function isFrameResolved(frameNumber: number, rolls: number[]): boolean {
-  if (rolls.length === 0) return false;
+function result(
+  status: FrameInputStatus,
+  rolls: number[],
+  expectedBoxCount: number,
+  error?: string
+): FrameInputParseResult {
+  return error ? { status, rolls, expectedBoxCount, error } : { status, rolls, expectedBoxCount };
+}
 
-  if (frameNumber !== FRAMES_PER_GAME) {
-    return rolls[0] === PINS || rolls.length >= 2;
+/** Final gate for a frame the box scan resolved: validateFrame stays the one definition of a legal frame. */
+function completeResult(frameNumber: number, rolls: number[], expectedBoxCount: number): FrameInputParseResult {
+  const validation = validateFrame(frameNumber, rolls);
+  return validation.valid
+    ? result("complete", rolls, expectedBoxCount)
+    : result("invalid", rolls, expectedBoxCount, validation.error);
+}
+
+/** Frames 1-9: one frame, at most two boxes -- a strike in the first box ends the frame. */
+function parseOpenFrameInput(frameNumber: number, boxes: string[]): FrameInputParseResult {
+  const BOX_COUNT = 2;
+  const [first = "", second = ""] = boxes;
+  const rolls: number[] = [];
+
+  if (first === "") return result("empty", rolls, BOX_COUNT);
+
+  const firstRead = readRoll(first, PINS, true);
+  if ("error" in firstRead) return result("invalid", rolls, BOX_COUNT, firstRead.error);
+  rolls.push(firstRead.roll);
+
+  if (firstRead.roll === PINS) {
+    return second === ""
+      ? completeResult(frameNumber, rolls, BOX_COUNT)
+      : result("invalid", rolls, BOX_COUNT, "A strike ends the frame -- leave the second box empty.");
   }
 
-  if (rolls.length < 2) return false;
-  const earnedBonusRoll = rolls[0] === PINS || rolls[0] + rolls[1] === PINS;
-  return earnedBonusRoll ? rolls.length >= 3 : true;
+  if (second === "") return result("incomplete", rolls, BOX_COUNT);
+
+  const secondRead = readRoll(second, PINS - firstRead.roll, false);
+  if ("error" in secondRead) return result("invalid", rolls, BOX_COUNT, secondRead.error);
+  rolls.push(secondRead.roll);
+
+  return completeResult(frameNumber, rolls, BOX_COUNT);
+}
+
+function earnedBonusRoll(rolls: number[]): boolean {
+  return rolls[0] === PINS || (rolls.length >= 2 && rolls[0] + rolls[1] === PINS);
 }
 
 /**
- * Scans a frame's raw box characters (0-9, "X", "/") left to right, tracking
- * pins standing in the current rack (resets to 10 after a strike or spare).
- * This single rule reproduces the 10th frame's bonus-roll rules without
- * special-casing them, since a bonus roll is just another fresh (or partial)
- * rack by the same logic.
+ * The 10th frame: up to three boxes, and the rack resets after every strike,
+ * spare, or completed pair -- so a bonus roll is thrown at a fresh rack (or
+ * at whatever a non-strike first bonus ball left standing). The third box is
+ * only allowed once a strike or spare in the first two has earned it.
  */
-export function parseFrameInput(frameNumber: number, boxes: string[]): FrameInputParseResult {
+function parseTenthFrameInput(boxes: string[]): FrameInputParseResult {
   const rolls: number[] = [];
-  let pinsRemaining = PINS;
+  let pinsStanding = PINS;
+  let isFirstBall = true;
+  const boxCount = () => (earnedBonusRoll(rolls) ? 3 : 2);
 
-  for (const box of boxes) {
+  for (let i = 0; i < 3; i++) {
+    const box = boxes[i] ?? "";
     if (box === "") break;
 
-    if (!FRAME_BOX_CHAR_PATTERN.test(box)) {
-      return {
-        status: "invalid",
-        rolls,
-        expectedBoxCount: frameBoxCount(frameNumber, rolls),
-        error: 'Only 0-9, "X", and "/" are allowed.',
-      };
+    if (i === 2 && !earnedBonusRoll(rolls)) {
+      return result("invalid", rolls, boxCount(), "The 10th frame only gets a third roll after a strike or spare.");
     }
 
-    if (box === "X") {
-      if (pinsRemaining !== PINS) {
-        return {
-          status: "invalid",
-          rolls,
-          expectedBoxCount: frameBoxCount(frameNumber, rolls),
-          error: '"X" isn\'t allowed unless all pins are standing.',
-        };
-      }
-      rolls.push(PINS);
-      pinsRemaining = PINS;
-    } else if (box === "/") {
-      if (pinsRemaining === PINS) {
-        return {
-          status: "invalid",
-          rolls,
-          expectedBoxCount: frameBoxCount(frameNumber, rolls),
-          error: '"/" can\'t be the first roll of a frame.',
-        };
-      }
-      rolls.push(pinsRemaining);
-      pinsRemaining = PINS;
+    const read = readRoll(box, pinsStanding, isFirstBall);
+    if ("error" in read) return result("invalid", rolls, boxCount(), read.error);
+    rolls.push(read.roll);
+
+    if (isFirstBall && read.roll !== PINS) {
+      pinsStanding -= read.roll;
+      isFirstBall = false;
     } else {
-      const digit = Number(box);
-      if (digit > pinsRemaining) {
-        return {
-          status: "invalid",
-          rolls,
-          expectedBoxCount: frameBoxCount(frameNumber, rolls),
-          error: "Can't knock down more pins than are standing.",
-        };
-      }
-      rolls.push(digit);
-      pinsRemaining -= digit;
-      if (pinsRemaining === 0) pinsRemaining = PINS;
+      // A strike, or the second ball of a rack: either way the next ball is at a fresh rack.
+      pinsStanding = PINS;
+      isFirstBall = true;
     }
   }
 
-  const expectedBoxCount = frameBoxCount(frameNumber, rolls);
+  if (rolls.length === 0) return result("empty", rolls, boxCount());
+  if (rolls.length < boxCount()) return result("incomplete", rolls, boxCount());
+  return completeResult(FRAMES_PER_GAME, rolls, boxCount());
+}
 
-  if (rolls.length === 0) {
-    return { status: "empty", rolls, expectedBoxCount };
-  }
-
-  if (!isFrameResolved(frameNumber, rolls)) {
-    return { status: "incomplete", rolls, expectedBoxCount };
-  }
-
-  const validation = validateFrame(frameNumber, rolls);
-  if (!validation.valid) {
-    return { status: "invalid", rolls, expectedBoxCount, error: validation.error };
-  }
-
-  return { status: "complete", rolls, expectedBoxCount };
+/** Validates one frame's boxes as they're typed. The 10th frame's bonus-roll rules get their own path. */
+export function parseFrameInput(frameNumber: number, boxes: string[]): FrameInputParseResult {
+  return frameNumber === FRAMES_PER_GAME ? parseTenthFrameInput(boxes) : parseOpenFrameInput(frameNumber, boxes);
 }
 
 export function parseGameInput(gameBoxChars: string[][]): GameInputParseResult {
   const frames = gameBoxChars.map((boxes, index) => parseFrameInput(index + 1, boxes));
-  const isComplete = frames.every((frame) => frame.status === "complete");
-  const rolls = frames.map((frame) => (frame.status === "complete" ? frame.rolls : []));
-  return { frames, isComplete, rolls };
+
+  const runningFrames: number[][] = [];
+  for (const frame of frames) {
+    if (frame.status !== "complete") break;
+    runningFrames.push(frame.rolls);
+  }
+
+  return { frames, runningFrames, isComplete: runningFrames.length === FRAMES_PER_GAME };
 }
