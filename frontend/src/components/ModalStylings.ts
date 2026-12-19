@@ -24,6 +24,16 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: 16,
     padding: 16,
   },
+  backdropFloating: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  cardFloating: {
+    width: "100%",
+    maxWidth: 960,
+    borderRadius: 16,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",

@@ -6,6 +6,7 @@ import { parseGameInput } from "../../lib/frameNotation";
 import { DEFAULT_GAME_COUNT, MAX_GAMES_PER_SERIES } from "../../lib/gamesConfig";
 import { useCreateSeriesWithGames } from "../../hooks/games/useCreateSeriesWithGames";
 import { useAskForLeaves } from "../../hooks/settings/useUserSettings";
+import { useScreenSize } from "../../hooks/useScreenSize";
 import { findFirstInvalidLeave } from "../../lib/pinLeaves";
 import { GameInput } from "./GameInput";
 import { styles } from "./AddGamesModalStylings";
@@ -60,6 +61,7 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   const [trackLeavesOverrides, setTrackLeavesOverrides] = useState<(boolean | undefined)[]>([]);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const askForLeaves = useAskForLeaves();
+  const isMobile = useScreenSize() === "mobile";
   const createSeries = useCreateSeriesWithGames();
 
   const isDateValid = isValidDateString(bowledAtInput);
@@ -146,36 +148,38 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   };
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Add Games" cardStyle={styles.card}>
+    <Modal visible={visible} onClose={onClose} title="Add Games" cardStyle={styles.card} floating={!isMobile}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: footerHeight + 16 }]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.field}>
-          <Text style={styles.label}>Date</Text>
-          <TextInput
-            style={[styles.dateInput, dateError && styles.dateInputError]}
-            value={bowledAtInput}
-            onChangeText={setBowledAtInput}
-            onBlur={() => setIsDateTouched(true)}
-            placeholder="YYYY-MM-DD"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {dateError && <Text style={styles.error}>{dateError}</Text>}
-        </View>
+        <View style={styles.fieldsRow}>
+          <View style={styles.field}>
+            <Text style={styles.label}>Games in this series</Text>
+            <View style={styles.stepper}>
+              <TouchableOpacity onPress={() => setGameCount((c) => Math.max(1, c - 1))} hitSlop={8}>
+                <Text style={styles.stepperButton}>−</Text>
+              </TouchableOpacity>
+              <Text style={styles.stepperCount}>{gameCount}</Text>
+              <TouchableOpacity onPress={() => setGameCount((c) => Math.min(MAX_GAMES_PER_SERIES, c + 1))} hitSlop={8}>
+                <Text style={styles.stepperButton}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Games in this series</Text>
-          <View style={styles.stepper}>
-            <TouchableOpacity onPress={() => setGameCount((c) => Math.max(1, c - 1))} hitSlop={8}>
-              <Text style={styles.stepperButton}>−</Text>
-            </TouchableOpacity>
-            <Text style={styles.stepperCount}>{gameCount}</Text>
-            <TouchableOpacity onPress={() => setGameCount((c) => Math.min(MAX_GAMES_PER_SERIES, c + 1))} hitSlop={8}>
-              <Text style={styles.stepperButton}>+</Text>
-            </TouchableOpacity>
+          <View style={[styles.field, styles.dateField]}>
+            <Text style={styles.label}>Date</Text>
+            <TextInput
+              style={[styles.dateInput, dateError && styles.dateInputError]}
+              value={bowledAtInput}
+              onChangeText={setBowledAtInput}
+              onBlur={() => setIsDateTouched(true)}
+              placeholder="YYYY-MM-DD"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {dateError && <Text style={styles.error}>{dateError}</Text>}
           </View>
         </View>
 

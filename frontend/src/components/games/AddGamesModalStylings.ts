@@ -34,7 +34,9 @@ export const styles = StyleSheet.create({
     borderRadius: 16,
   },
   submitButton: { alignSelf: "stretch" },
+  fieldsRow: { flexDirection: "row", alignItems: "flex-start", gap: 24 },
   field: { gap: 6 },
+  dateField: { flex: 1, maxWidth: 200 },
   label: { fontSize: 13, fontWeight: "600", color: addGamesModalColors.label },
   dateInput: {
     borderWidth: 1,

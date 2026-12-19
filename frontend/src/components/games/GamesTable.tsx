@@ -28,7 +28,8 @@ interface GamesTableProps {
 export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTableProps) {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const { width } = useWindowDimensions();
-  const isMobile = useScreenSize() === "mobile";
+  const screenSize = useScreenSize();
+  const isMobile = screenSize === "mobile";
   // On mobile, score and date move to their own row under the frames.
   const isStacked = isMobile;
   const frameScale = getFrameScale(width);
@@ -42,7 +43,7 @@ export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTable
   };
 
   return (
-    <View style={[styles.container, isMobile && styles.containerMobile]}>
+    <View style={[styles.container, isMobile && styles.containerMobile, screenSize === "tablet" && styles.containerTablet]}>
       <View style={styles.sortRow}>
         <TouchableOpacity style={styles.sortTrigger} onPress={() => setIsSortOpen((open) => !open)}>
           <Text style={styles.sortTriggerLabel}>{selectedOption?.label}</Text>

@@ -7,6 +7,7 @@ interface ModalProps {
   onClose: () => void;
   title?: string;
   cardStyle?: StyleProp<ViewStyle>;
+  floating?: boolean;
   children: ReactNode;
 }
 
@@ -16,12 +17,12 @@ interface ModalProps {
  * built-in scrolling -- callers wrap their own content in a ScrollView when
  * needed, since not every use of Modal will.
  */
-export function Modal({ visible, onClose, title, cardStyle, children }: ModalProps) {
+export function Modal({ visible, onClose, title, cardStyle, floating, children }: ModalProps) {
   return (
-    <RNModal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <RNModal visible={visible} animationType={floating ? "fade" : "slide"} transparent onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.keyboardAvoiding} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Pressable style={styles.backdrop} onPress={onClose}>
-          <Pressable style={[styles.card, cardStyle]}>
+        <Pressable style={[styles.backdrop, floating && styles.backdropFloating]} onPress={onClose}>
+          <Pressable style={[styles.card, floating && styles.cardFloating, cardStyle]}>
             <View style={styles.header}>
               <Text style={styles.title} numberOfLines={1}>
                 {title}

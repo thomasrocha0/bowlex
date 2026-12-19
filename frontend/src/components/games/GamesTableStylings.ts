@@ -46,6 +46,8 @@ export const styles = StyleSheet.create({
   },
   /** Mobile only: the screen has no side padding there, so the table insets itself slightly. */
   containerMobile: { paddingHorizontal: "2%" },
+  /** Between mobile and ScreenLayout's 10% margins. */
+  containerTablet: { paddingHorizontal: 16 },
   sortRow: {
     flexDirection: "row",
     alignItems: "center",
