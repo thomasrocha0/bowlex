@@ -18,6 +18,7 @@ function makeGame(id: string, seriesId: string, bowledAt: string, frameRolls: nu
       game_id: id,
       frame_number: i + 1,
       rolls,
+      leave: null,
       created_at: bowledAt,
     })),
   };

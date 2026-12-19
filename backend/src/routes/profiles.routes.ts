@@ -15,6 +15,16 @@ profilesRouter.patch("/me", async (req, res) => {
   res.json(await profiles.updateProfile(db, user.id, profiles.updateProfileSchema.parse(req.body)));
 });
 
+profilesRouter.get("/me/settings", async (req, res) => {
+  const { db, user } = getAuth(req);
+  res.json(await profiles.getSettings(db, user.id));
+});
+
+profilesRouter.patch("/me/settings", async (req, res) => {
+  const { db, user } = getAuth(req);
+  res.json(await profiles.updateSettings(db, user.id, profiles.updateSettingsSchema.parse(req.body)));
+});
+
 // GET /profiles/search?q=ali
 profilesRouter.get("/search", async (req, res) => {
   const { db, user } = getAuth(req);

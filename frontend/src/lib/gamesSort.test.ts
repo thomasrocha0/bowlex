@@ -14,6 +14,7 @@ function makeGame(id: string, rolls: number[][], bowledAt: string): GameWithFram
       game_id: id,
       frame_number: index + 1,
       rolls: frameRolls,
+      leave: null,
       created_at: bowledAt,
     })),
   };

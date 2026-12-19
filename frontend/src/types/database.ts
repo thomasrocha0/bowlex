@@ -76,6 +76,7 @@ export type Database = {
           frame_number: number
           game_id: string
           id: string
+          leave: number[] | null
           rolls: number[]
         }
         Insert: {
@@ -83,6 +84,7 @@ export type Database = {
           frame_number: number
           game_id: string
           id?: string
+          leave?: number[] | null
           rolls: number[]
         }
         Update: {
@@ -90,6 +92,7 @@ export type Database = {
           frame_number?: number
           game_id?: string
           id?: string
+          leave?: number[] | null
           rolls?: number[]
         }
         Relationships: [
@@ -285,6 +288,32 @@ export type Database = {
           },
         ]
       }
+      user_settings: {
+        Row: {
+          ask_for_leaves: boolean
+          profile_id: string
+          updated_at: string
+        }
+        Insert: {
+          ask_for_leaves?: boolean
+          profile_id: string
+          updated_at?: string
+        }
+        Update: {
+          ask_for_leaves?: boolean
+          profile_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_settings_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       game_scores: {
@@ -382,6 +411,10 @@ export type Database = {
       }
       is_blocked_by: {
         Args: { p_blocker_id: string; p_viewer_id: string }
+        Returns: boolean
+      }
+      is_valid_frame_leave: {
+        Args: { p_leave: number[]; p_rolls: number[] }
         Returns: boolean
       }
       is_valid_frame_rolls: {

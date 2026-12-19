@@ -14,6 +14,7 @@ function makeGame(id: string, frameRolls: number[][]): GameWithFrames {
       game_id: id,
       frame_number: i + 1,
       rolls,
+      leave: null,
       created_at: "2026-01-01T00:00:00Z",
     })),
   };

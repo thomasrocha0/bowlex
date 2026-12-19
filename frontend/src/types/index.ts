@@ -21,6 +21,8 @@ export type GameWithFrames = GameRow & {
 };
 
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+export type UserSettingsRow = Database["public"]["Tables"]["user_settings"]["Row"];
+export type UserSettings = Omit<UserSettingsRow, "profile_id" | "updated_at">;
 export type FriendshipRow = Database["public"]["Tables"]["friendships"]["Row"];
 /** A friendship row as returned by the hooks that embed one or both parties' profiles. */
 export type FriendshipWithProfiles = FriendshipRow & {
