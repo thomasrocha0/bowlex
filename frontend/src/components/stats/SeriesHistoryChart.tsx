@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import {
   SERIES_HISTORY_TIMEFRAME_OPTIONS,
@@ -44,11 +44,11 @@ function guideValues(maxScore: number): [number[], number] {
 }
 
 export function SeriesHistoryChart({ seriesGroups, timeframe, onTimeframeChange }: SeriesHistoryChartProps) {
-  const { width: windowWidth } = useWindowDimensions();
+  const [availableWidth, setAvailableWidth] = useState(MIN_CHART_WIDTH);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
 
-  const chartWidth = Math.max(MIN_CHART_WIDTH, windowWidth - 64);
+  const chartWidth = Math.max(MIN_CHART_WIDTH, availableWidth);
   const innerWidth = chartWidth - CHART_PADDING.left - CHART_PADDING.right;
 
   const points = useMemo(() => buildSeriesHistory(seriesGroups, timeframe), [seriesGroups, timeframe]);
@@ -102,83 +102,85 @@ export function SeriesHistoryChart({ seriesGroups, timeframe, onTimeframeChange 
         <TimeframeSelect value={timeframe} options={SERIES_HISTORY_TIMEFRAME_OPTIONS} onChange={handleTimeframeChange} />
       </View>
 
-      {points.length === 0 ? (
-        <View style={[styles.emptyState, { width: chartWidth, height: CHART_HEIGHT }]}>
-          <Text style={styles.emptyText}>No series in this timeframe.</Text>
-        </View>
-      ) : (
-        <View style={{ width: chartWidth, height: CHART_HEIGHT }}>
-          <Svg width={chartWidth} height={CHART_HEIGHT}>
-            {guides.map((value) => (
-              <Fragment key={value}>
-                <Line
-                  x1={CHART_PADDING.left}
-                  y1={yFor(value)}
-                  x2={chartWidth - CHART_PADDING.right}
-                  y2={yFor(value)}
-                  stroke={scoreHistoryChartColors.gridLine}
-                  strokeWidth={1}
-                />
-                <SvgText
-                  x={CHART_PADDING.left - 8}
-                  y={yFor(value) + 3}
-                  fontSize={9}
-                  fill={scoreHistoryChartColors.gridLabel}
-                  textAnchor="end"
-                >
-                  {value}
-                </SvgText>
-              </Fragment>
-            ))}
+      <View onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}>
+        {points.length === 0 ? (
+          <View style={[styles.emptyState, { width: chartWidth, height: CHART_HEIGHT }]}>
+            <Text style={styles.emptyText}>No series in this timeframe.</Text>
+          </View>
+        ) : (
+          <View style={{ width: chartWidth, height: CHART_HEIGHT }}>
+            <Svg width={chartWidth} height={CHART_HEIGHT}>
+              {guides.map((value) => (
+                <Fragment key={value}>
+                  <Line
+                    x1={CHART_PADDING.left}
+                    y1={yFor(value)}
+                    x2={chartWidth - CHART_PADDING.right}
+                    y2={yFor(value)}
+                    stroke={scoreHistoryChartColors.gridLine}
+                    strokeWidth={1}
+                  />
+                  <SvgText
+                    x={CHART_PADDING.left - 8}
+                    y={yFor(value) + 3}
+                    fontSize={9}
+                    fill={scoreHistoryChartColors.gridLabel}
+                    textAnchor="end"
+                  >
+                    {value}
+                  </SvgText>
+                </Fragment>
+              ))}
 
-            {points.length > 1 && (
-              <Polyline
-                points={points.map((point, index) => `${xFor(index)},${yFor(point.score)}`).join(" ")}
-                fill="none"
-                stroke={scoreHistoryChartColors.line}
-                strokeWidth={2}
-              />
-            )}
+              {points.length > 1 && (
+                <Polyline
+                  points={points.map((point, index) => `${xFor(index)},${yFor(point.score)}`).join(" ")}
+                  fill="none"
+                  stroke={scoreHistoryChartColors.line}
+                  strokeWidth={2}
+                />
+              )}
+
+              {points.map((point, index) => {
+                const isInteractive = interactiveIndices.has(index);
+                return (
+                  <Circle
+                    key={point.seriesId}
+                    cx={xFor(index)}
+                    cy={yFor(point.score)}
+                    r={isInteractive ? 5 : 2.5}
+                    fill={isInteractive ? scoreHistoryChartColors.pointFill : scoreHistoryChartColors.minorPoint}
+                    stroke={isInteractive ? scoreHistoryChartColors.point : "none"}
+                    strokeWidth={isInteractive ? 2 : 0}
+                  />
+                );
+              })}
+            </Svg>
 
             {points.map((point, index) => {
-              const isInteractive = interactiveIndices.has(index);
+              if (!interactiveIndices.has(index)) return null;
+              const left = xFor(index) - HIT_TARGET_SIZE / 2;
+              const top = yFor(point.score) - HIT_TARGET_SIZE / 2;
               return (
-                <Circle
+                <Pressable
                   key={point.seriesId}
-                  cx={xFor(index)}
-                  cy={yFor(point.score)}
-                  r={isInteractive ? 5 : 2.5}
-                  fill={isInteractive ? scoreHistoryChartColors.pointFill : scoreHistoryChartColors.minorPoint}
-                  stroke={isInteractive ? scoreHistoryChartColors.point : "none"}
-                  strokeWidth={isInteractive ? 2 : 0}
+                  style={[styles.hitTarget, { left, top }]}
+                  onHoverIn={() => setHoveredIndex(index)}
+                  onHoverOut={() => setHoveredIndex((current) => (current === index ? null : current))}
+                  onPress={() => setPinnedIndex((current) => (current === index ? null : index))}
                 />
               );
             })}
-          </Svg>
 
-          {points.map((point, index) => {
-            if (!interactiveIndices.has(index)) return null;
-            const left = xFor(index) - HIT_TARGET_SIZE / 2;
-            const top = yFor(point.score) - HIT_TARGET_SIZE / 2;
-            return (
-              <Pressable
-                key={point.seriesId}
-                style={[styles.hitTarget, { left, top }]}
-                onHoverIn={() => setHoveredIndex(index)}
-                onHoverOut={() => setHoveredIndex((current) => (current === index ? null : current))}
-                onPress={() => setPinnedIndex((current) => (current === index ? null : index))}
-              />
-            );
-          })}
-
-          {activePoint && (
-            <View pointerEvents="none" style={[styles.tooltip, { left: tooltipLeft, top: tooltipTop }]}>
-              <Text style={styles.tooltipScore}>{activePoint.score}</Text>
-              <Text style={styles.tooltipDate}>{formatDate(activePoint.date)}</Text>
-            </View>
-          )}
-        </View>
-      )}
+            {activePoint && (
+              <View pointerEvents="none" style={[styles.tooltip, { left: tooltipLeft, top: tooltipTop }]}>
+                <Text style={styles.tooltipScore}>{activePoint.score}</Text>
+                <Text style={styles.tooltipDate}>{formatDate(activePoint.date)}</Text>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
     </View>
   );
 }

@@ -2,10 +2,10 @@ import { StyleSheet } from "react-native";
 import { Palette } from "./Palette";
 
 export const statTileColors = {
-  value: Palette["blue-600"],
+  value: Palette["yale-blue"],
   label: Palette["grey-500"],
   background: Palette["grey-50"],
-  border: Palette["red-500"],
+  border: Palette.scarlet,
 };
 
 export const styles = StyleSheet.create({

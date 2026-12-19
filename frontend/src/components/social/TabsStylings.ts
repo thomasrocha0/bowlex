@@ -3,9 +3,9 @@ import { Palette } from "../Palette";
 
 export const tabsColors = {
   fontActive: Palette.white,
-  fontInactive: Palette["grey-500"],
-  backgroundActive: Palette["blue-600"],
-  backgroundInactive: Palette["grey-200"],
+  fontInactive: Palette["yale-blue"],
+  backgroundActive: Palette["yale-blue"],
+  backgroundInactive: Palette["pale-sky"],
 };
 
 export const styles = StyleSheet.create({

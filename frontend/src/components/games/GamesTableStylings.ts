@@ -2,25 +2,54 @@ import { StyleSheet } from "react-native";
 import { Palette } from "../Palette";
 
 export const gamesTableColors = {
-  fontInactive: Palette["grey-500"],
+  fontInactive: Palette["yale-blue"],
   fontActive: Palette["white"],
-  score: Palette["blue-600"],
+  score: Palette["yale-blue"],
   date: Palette["grey-500"],
   rowBorder: Palette["grey-100"],
   empty: Palette["grey-500"],
-  backgroundActive: Palette["blue-600"],
-  backgroundInactive: Palette["grey-200"],
+  backgroundActive: Palette["yale-blue"],
+  backgroundInactive: Palette["pale-sky"],
   menuBackground: Palette["white"],
 };
 
+export const TABLE_MAX_WIDTH = 1000;
+
+/** Sizes of a game's score and date at scale 1; multiplied by the same scale as the frames. */
+const META_LAYOUT = {
+  rowMetaWidth: 45,
+  rowMetaGap: 2,
+  scoreFontSize: 18,
+  dateFontSize: 9,
+  stackedDateFontSize: 12,
+} as const;
+
+/** Score and date styles, scaled alongside the frames (same scale as getFrameScale). */
+export function createGameMetaStyles(scale: number) {
+  const s = (value: number) => value * scale;
+  return StyleSheet.create({
+    rowMeta: { width: s(META_LAYOUT.rowMetaWidth), alignItems: "center", gap: s(META_LAYOUT.rowMetaGap) },
+    score: { fontSize: s(META_LAYOUT.scoreFontSize), fontWeight: "700", color: gamesTableColors.score },
+    date: { fontSize: s(META_LAYOUT.dateFontSize), color: gamesTableColors.date },
+    stackedDate: { fontSize: s(META_LAYOUT.stackedDateFontSize), color: gamesTableColors.date },
+  });
+}
+
 export const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
+  /** Full width up to TABLE_MAX_WIDTH, centered. width: "100%" stops alignSelf: "center" from shrinking it to its content. */
+  container: {
+    flex: 1,
     gap: 8,
+    width: "100%",
+    maxWidth: TABLE_MAX_WIDTH,
+    alignSelf: "center",
   },
+  /** Mobile only: the screen has no side padding there, so the table insets itself slightly. */
+  containerMobile: { paddingHorizontal: "2%" },
   sortRow: {
     flexDirection: "row",
-    justifyContent: "flex-start",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   sortTrigger: {
     flexDirection: "row",
@@ -82,14 +111,25 @@ export const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 8,
     borderBottomWidth: 0.1,
     borderBottomColor: gamesTableColors.rowBorder,
     paddingBottom: 12,
   },
-  rowMeta: { width: 45, alignItems: "center", gap: 2 },
-  score: { fontSize: 18, fontWeight: "700", color: gamesTableColors.score },
-  date: { fontSize: 9, color: gamesTableColors.date },
+  stackedRow: {
+    gap: 6,
+    borderBottomWidth: 0.1,
+    borderBottomColor: gamesTableColors.rowBorder,
+    paddingBottom: 12,
+  },
+  /** Lets the game's horizontal scroller shrink to the row instead of widening the row (and the table). */
+  gameScroll: { flex: 1 },
+  /** Centers the game when it's narrower than the row; scrolls sideways when it's wider. */
+  centeredGame: { flexGrow: 1, justifyContent: "center" },
+  stackedMeta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
   empty: { color: gamesTableColors.empty, textAlign: "center", marginTop: 24 },
 });

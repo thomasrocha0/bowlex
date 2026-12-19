@@ -3,9 +3,9 @@ import { Palette } from "../Palette";
 
 export const addGamesModalColors = {
   label: Palette["grey-500"],
-  stepperButton: Palette["blue-600"],
+  stepperButton: Palette.teal,
   stepperCount: Palette["grey-500"],
-  error: Palette["red-500"],
+  error: Palette["ruby-red"],
   footerBackground: Palette["white"],
   cardBackground: Palette["grey-50"],
 };

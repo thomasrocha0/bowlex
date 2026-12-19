@@ -9,17 +9,8 @@ export const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
-  searchWrapper: { 
-    zIndex: 20, 
-    flexDirection: "row" , 
-    gap: 12, 
-    alignItems: "center" 
-  },
-  searchLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-    width: 90,
-    color: Palette["grey-700"],
+  searchWrapper: {
+    zIndex: 20,
   },
   searchOverlay: {
     position: "absolute",

@@ -5,8 +5,8 @@ export const scoreHistoryChartColors = {
   background: Palette["grey-50"],
   border: Palette["grey-500"],
   title: Palette["grey-800"],
-  line: Palette["blue-600"],
-  point: Palette["blue-600"],
+  line: Palette["yale-blue"],
+  point: Palette["yale-blue"],
   pointFill: Palette["grey-50"],
   minorPoint: Palette["grey-400"],
   gridLine: Palette["grey-200"],
@@ -14,11 +14,11 @@ export const scoreHistoryChartColors = {
   empty: Palette["grey-500"],
   tooltipBackground: Palette["grey-900"],
   tooltipText: Palette["white"],
-  triggerBackground: Palette["grey-200"],
-  triggerLabel: Palette["grey-500"],
+  triggerBackground: Palette["pale-sky"],
+  triggerLabel: Palette["yale-blue"],
   menuBackground: Palette["white"],
   menuItemLabel: Palette["grey-500"],
-  menuItemLabelActive: Palette["blue-600"],
+  menuItemLabelActive: Palette["yale-blue"],
 };
 
 export const MIN_CHART_WIDTH = 220;

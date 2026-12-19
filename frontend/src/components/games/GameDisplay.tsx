@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { calculateFrameScores } from "../../lib/scoring";
 import { FrameDisplay } from "./FrameDisplay";
+import { FRAME_LAYOUT } from "./FrameDisplayStylings";
 import { styles } from "./GameDisplayStylings";
 
 interface GameDisplayProps {
@@ -18,8 +19,8 @@ export function GameDisplay({ frames, scale = 1 }: GameDisplayProps) {
   const frameScores = calculateFrameScores(frames);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.framesRow}>
+    <View>
+      <View style={[styles.framesRow, { gap: FRAME_LAYOUT.frameGap * scale }]}>
         {frames.map((rolls, index) => (
           <FrameDisplay
             key={index}

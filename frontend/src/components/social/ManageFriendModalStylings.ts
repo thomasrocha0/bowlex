@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { Palette } from "../Palette";
 
 export const manageFriendModalColors = {
-  error: Palette["red-500"],
+  error: Palette["ruby-red"],
 };
 
 export const styles = StyleSheet.create({

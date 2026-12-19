@@ -1,5 +1,6 @@
+import { Fragment, useMemo } from "react";
 import { Text, View } from "react-native";
-import { styles } from "./FrameDisplayStylings";
+import { createFrameStyles, getNaturalFrameWidth } from "./FrameDisplayStylings";
 
 interface FrameDisplayProps {
   frameNumber: number;
@@ -48,30 +49,21 @@ function formatRolls(frameNumber: number, rolls: number[]): string[] {
 
 export function FrameDisplay({ frameNumber, rolls, scale, frameScore }: FrameDisplayProps) {
   const chars = formatRolls(frameNumber, rolls);
+  const styles = useMemo(() => createFrameStyles(scale), [scale]);
+  // Fixed to the frame's share of the screen width (see getFrameScale), 10th frame wider for its third roll.
+  const width = getNaturalFrameWidth(frameNumber === FRAMES_PER_GAME ? 3 : 2) * scale;
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width }]}>
       <Text style={styles.frameNumber}>{frameNumber}</Text>
-      <View style={styles.boxesRow}>
-        {chars.flatMap((char, index) => {
-          const box = (
-            <View
-              key={`box-${index}`}
-              style={[styles.box, { width: styles.box.width * scale, height: styles.box.height * scale }]}
-            >
-              <Text style={[styles.boxText, { fontSize: styles.box.fontSize * scale }]}>{char}</Text>
-            </View>
-          );
-
-          if (index === 0) return [box];
-
-          const delimiter = (
-            <View key={`delimiter-${index}`} style={[styles.delimiter, { height: styles.box.height * scale }]} />
-          );
-
-          return [delimiter, box];
-        })}
+      <View style={styles.rollsRow}>
+        {chars.map((char, index) => (
+          <Fragment key={index}>
+            {index > 0 && <View style={styles.rollDelimiter} />}
+            <Text style={styles.roll}>{char}</Text>
+          </Fragment>
+        ))}
       </View>
-      <Text style={[styles.score, { fontSize: styles.box.fontSize * scale }]} numberOfLines={1}>
+      <Text style={styles.score} numberOfLines={1}>
         {frameScore ?? ""}
       </Text>
     </View>
