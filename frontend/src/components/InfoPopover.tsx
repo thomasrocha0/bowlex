@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { Modal, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { styles, infoPopoverColors, ICON_SIZE, POPOVER_WIDTH, POPOVER_GAP, SCREEN_MARGIN } from "./InfoPopoverStylings";
@@ -29,7 +29,7 @@ interface Anchor {
  */
 export function InfoPopover({ messages, label }: InfoPopoverProps) {
   const [anchor, setAnchor] = useState<Anchor | null>(null);
-  const iconRef = useRef<View>(null);
+  const iconRef = useRef<ComponentRef<typeof View>>(null);
   const { width: windowWidth } = useWindowDimensions();
 
   const open = () => {

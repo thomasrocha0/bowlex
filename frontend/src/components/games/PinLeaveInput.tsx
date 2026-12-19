@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ComponentRef } from "react";
 import { PanResponder, Pressable, View, type GestureResponderEvent } from "react-native";
 import { PIN_ROWS, hasPin, pinAtPoint, setPin, togglePin } from "../../lib/pinLeaves";
 import { pinLeaveSizes, styles } from "./PinLeaveInputStylings";
@@ -21,7 +21,7 @@ const DRAG_THRESHOLD = 4;
  */
 export function PinLeaveInput({ scale, leave, onChangeLeave, disabled }: PinLeaveInputProps) {
   const { pinSize, gap } = pinLeaveSizes(scale);
-  const rackRef = useRef<View>(null);
+  const rackRef = useRef<ComponentRef<typeof View>>(null);
 
   // The responder is created once, so it reads current props through this ref.
   const latest = useRef({ leave, onChangeLeave, disabled, pinSize, gap });

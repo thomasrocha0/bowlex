@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import { Text, TextInput, View } from "react-native";
 import { FRAME_BOX_CHAR_PATTERN, type FrameInputStatus } from "../../lib/frameNotation";
 import { styles, BASE_SIZES, BOX_GAP } from "./FrameInputStylings";
@@ -26,7 +27,7 @@ interface FrameInputProps {
   /** Fired on a Backspace keypress (web/iOS only -- see GameInput), even when the box is already empty. */
   onBackspace: (boxIndex: number) => void;
   /** Lets the parent (GameInput) manage a cross-frame ref table so typing can advance focus into the next frame. */
-  registerBoxRef: (boxIndex: number, el: TextInput | null) => void;
+  registerBoxRef: (boxIndex: number, el: ComponentRef<typeof TextInput> | null) => void;
   disabled?: boolean;
   /** Pins left after the first roll; omit to hide the pin leave input (game isn't tracking leaves). */
   leave?: number;

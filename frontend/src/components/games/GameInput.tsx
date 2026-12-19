@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ComponentRef } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { parseFrameInput, parseGameInput } from "../../lib/frameNotation";
 import { calculateFrameScores, calculateGameScore } from "../../lib/scoring";
@@ -53,7 +53,7 @@ export function GameInput({
 
   // Flat ref table (per frame, per box) so typing a box can move focus into
   // the next frame, not just the next box of the same frame.
-  const inputRefs = useRef<Array<Array<TextInput | null>>>([]);
+  const inputRefs = useRef<Array<Array<ComponentRef<typeof TextInput> | null>>>([]);
 
   const focusBox = (frameIndex: number, boxIndex: number) => {
     // iOS silently drops a .focus() call made synchronously within the same
