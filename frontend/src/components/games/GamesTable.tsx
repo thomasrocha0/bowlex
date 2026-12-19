@@ -23,9 +23,10 @@ interface GamesTableProps {
   sort: GamesSortOption;
   onSortChange: (sort: GamesSortOption) => void;
   onAddGames: () => void;
+  onLiveGame: () => void;
 }
 
-export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTableProps) {
+export function GamesTable({ games, sort, onSortChange, onAddGames, onLiveGame }: GamesTableProps) {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const { width } = useWindowDimensions();
   const screenSize = useScreenSize();
@@ -49,7 +50,10 @@ export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTable
           <Text style={styles.sortTriggerLabel}>{selectedOption?.label}</Text>
           <Text style={styles.sortTriggerChevron}>{isSortOpen ? "▲" : "▼"}</Text>
         </TouchableOpacity>
-        <Button label="Add Games" size="small" onPress={onAddGames} />
+        <View style={styles.actions}>
+          <Button label="Add Previous" variant="secondary" size="small" onPress={onAddGames} />
+          <Button label="Live Game" size="small" onPress={onLiveGame} />
+        </View>
       </View>
 
       {isSortOpen && (
@@ -68,7 +72,7 @@ export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTable
       )}
 
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-        {sortedGames.length === 0 && <Text style={styles.empty}>No games yet — tap "Add Games" to log your first one.</Text>}
+        {sortedGames.length === 0 && <Text style={styles.empty}>No games yet — tap "Live Game" or "Add Previous" to log your first one.</Text>}
         {sortedGames.map((game) => {
           const frames = sortedRolls(game);
           const score = frames.length === 10 ? calculateGameScore(frames) : null;

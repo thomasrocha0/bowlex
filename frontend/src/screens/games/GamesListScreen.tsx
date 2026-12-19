@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { AddGamesModal } from "../../components/games/AddGamesModal";
 import { GamesTable } from "../../components/games/GamesTable";
+import { LiveGameModal } from "../../components/games/LiveGameModal";
 import { useGames } from "../../hooks/games/useGames";
 import { useSession } from "../../hooks/auth/useSession";
 import type { GamesSortOption } from "../../lib/gamesSort";
@@ -21,6 +22,7 @@ export function GamesListScreen() {
   }, [fetchedGames, setGames]);
 
   const [modalVisible, setModalVisible] = useState(false);
+  const [liveModalVisible, setLiveModalVisible] = useState(false);
   const [sort, setSort] = useState<GamesSortOption>("mostRecent");
 
   return (
@@ -28,10 +30,17 @@ export function GamesListScreen() {
       {isLoading ? (
         <ActivityIndicator style={styles.loading} color={gamesListScreenColors.loadingIndicator} />
       ) : (
-        <GamesTable games={games} sort={sort} onSortChange={setSort} onAddGames={() => setModalVisible(true)} />
+        <GamesTable
+          games={games}
+          sort={sort}
+          onSortChange={setSort}
+          onAddGames={() => setModalVisible(true)}
+          onLiveGame={() => setLiveModalVisible(true)}
+        />
       )}
 
       <AddGamesModal visible={modalVisible} profileId={profileId} onClose={() => setModalVisible(false)} />
+      <LiveGameModal visible={liveModalVisible} profileId={profileId} onClose={() => setLiveModalVisible(false)} />
     </View>
   );
 }

@@ -8,6 +8,8 @@ interface ModalProps {
   title?: string;
   cardStyle?: StyleProp<ViewStyle>;
   floating?: boolean;
+  /** Shown centered in the header row, between the title and Close. */
+  headerCenter?: ReactNode;
   children: ReactNode;
 }
 
@@ -17,7 +19,7 @@ interface ModalProps {
  * built-in scrolling -- callers wrap their own content in a ScrollView when
  * needed, since not every use of Modal will.
  */
-export function Modal({ visible, onClose, title, cardStyle, floating, children }: ModalProps) {
+export function Modal({ visible, onClose, title, cardStyle, floating, headerCenter, children }: ModalProps) {
   return (
     <RNModal visible={visible} animationType={floating ? "fade" : "slide"} transparent onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.keyboardAvoiding} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -30,6 +32,7 @@ export function Modal({ visible, onClose, title, cardStyle, floating, children }
               <TouchableOpacity onPress={onClose} hitSlop={8}>
                 <Text style={styles.close}>Close</Text>
               </TouchableOpacity>
+              {headerCenter && <View style={styles.headerCenter}>{headerCenter}</View>}
             </View>
             {children}
           </Pressable>

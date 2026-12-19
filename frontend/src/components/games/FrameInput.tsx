@@ -1,10 +1,9 @@
 import type { ComponentRef } from "react";
 import { Text, TextInput, View } from "react-native";
 import { FRAME_BOX_CHAR_PATTERN, type FrameInputStatus } from "../../lib/frameNotation";
-import { styles, BASE_SIZES, BOX_GAP } from "./FrameInputStylings";
+import { styles, BASE_SIZES, frameInputContentWidth } from "./FrameInputStylings";
 import { frameColors } from "./FrameDisplayStylings";
 import { PinLeaveInput } from "./PinLeaveInput";
-import { pinLeaveRackWidth } from "./PinLeaveInputStylings";
 
 
 /** Everything GameInput already derives from parseFrameInput for one frame, bundled to keep FrameInputProps short. */
@@ -34,6 +33,8 @@ interface FrameInputProps {
   onChangeLeave?: (leave: number) => void;
   /** Outlines the whole frame as the one to fix (first bad leave on submit). */
   highlighted?: boolean;
+  /** Only this box can be edited; the rest are shown read-only. */
+  editableBoxIndex?: number;
 }
 
 
@@ -55,6 +56,7 @@ export function FrameInput({
   leave,
   onChangeLeave,
   highlighted,
+  editableBoxIndex,
 }: FrameInputProps) {
   const { status, expectedBoxCount, filledBoxCount, error, frameScore } = frame;
   const sizeStyle = {
@@ -63,8 +65,7 @@ export function FrameInput({
     scoreFontSize: BASE_SIZES.scoreFont * scale
   };
   // Fixed regardless of whether the pin rack is shown, or whether the 10th frame has earned its third box.
-  const maxBoxCount = frameNumber === 10 ? 3 : 2;
-  const minWidth = Math.max(pinLeaveRackWidth(scale), maxBoxCount * sizeStyle.boxSize + (maxBoxCount - 1) * BOX_GAP);
+  const minWidth = frameInputContentWidth(frameNumber, scale);
   const isInvalid = status === "invalid" && Boolean(error);
   const borderColor = status === "invalid" ? frameColors.invalidBorder : frameColors.border;
 
@@ -72,6 +73,7 @@ export function FrameInput({
   // permanently inert; otherwise only the next box to fill is editable.
   const isBoxDisabled = (index: number) => {
     if (disabled) return true;
+    if (editableBoxIndex !== undefined) return index !== editableBoxIndex;
     if (status === "complete") return index >= filledBoxCount;
     return index > filledBoxCount;
   };
@@ -88,7 +90,7 @@ export function FrameInput({
 
   return (
     <View style={[styles.container, styles.containerContentBox, { minWidth }, highlighted && styles.containerHighlighted]}>
-      <Text style={styles.frameNumber}>{frameNumber}</Text>
+      <Text style={[styles.frameNumber, { fontSize: BASE_SIZES.frameNumberFont * scale }]}>{frameNumber}</Text>
       <View style={styles.boxesRow}>
         {Array.from({ length: expectedBoxCount }, (_, index) => (
           <TextInput
@@ -117,7 +119,10 @@ export function FrameInput({
           />
         ))}
       </View>
-      <Text style={[styles.score, { fontSize: sizeStyle.scoreFontSize }]} numberOfLines={1}>
+      <Text
+        style={[styles.score, { fontSize: sizeStyle.scoreFontSize, minHeight: BASE_SIZES.scoreMinHeight * scale }]}
+        numberOfLines={1}
+      >
         {frameScore ?? ""}
       </Text>
       {leave !== undefined && (
@@ -129,7 +134,11 @@ export function FrameInput({
         />
       )}
       <Text
-        style={[styles.error, !isInvalid && styles.errorHidden]}
+        style={[
+          styles.error,
+          { fontSize: BASE_SIZES.errorFont * scale, maxWidth: BASE_SIZES.errorMaxWidth * scale },
+          !isInvalid && styles.errorHidden,
+        ]}
         numberOfLines={1}
         aria-hidden={!isInvalid}
       >

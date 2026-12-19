@@ -7,6 +7,8 @@ interface FrameDisplayProps {
   rolls: number[];
   scale: number;
   frameScore?: number | null;
+  /** Shown in roll slots not thrown yet. Defaults to "-" for finished frames. */
+  emptyRoll?: string;
 }
 
 const PINS = 10;
@@ -17,7 +19,7 @@ const FRAMES_PER_GAME = 10;
  * already-validated numeric rolls back into notation characters for
  * read-only display.
  * */
-function formatRolls(frameNumber: number, rolls: number[]): string[] {
+function formatRolls(frameNumber: number, rolls: number[], emptyRoll: string): string[] {
   const targetLength = frameNumber === FRAMES_PER_GAME ? 3 : 2;
   const chars: string[] = [];
   let pinsRemaining = PINS;
@@ -42,13 +44,13 @@ function formatRolls(frameNumber: number, rolls: number[]): string[] {
     }
   }
 
-  while (chars.length < targetLength) chars.push("-");
+  while (chars.length < targetLength) chars.push(emptyRoll);
 
   return chars;
 }
 
-export function FrameDisplay({ frameNumber, rolls, scale, frameScore }: FrameDisplayProps) {
-  const chars = formatRolls(frameNumber, rolls);
+export function FrameDisplay({ frameNumber, rolls, scale, frameScore, emptyRoll = "-" }: FrameDisplayProps) {
+  const chars = formatRolls(frameNumber, rolls, emptyRoll);
   const styles = useMemo(() => createFrameStyles(scale), [scale]);
   // Fixed to the frame's share of the screen width (see getFrameScale), 10th frame wider for its third roll.
   const width = getNaturalFrameWidth(frameNumber === FRAMES_PER_GAME ? 3 : 2) * scale;

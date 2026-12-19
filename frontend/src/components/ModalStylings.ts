@@ -40,6 +40,17 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
+  // Overlays the header so it centers on the card regardless of the title's and Close's widths.
+  headerCenter: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    pointerEvents: "box-none",
+  },
   title: {
     flex: 1,
     fontSize: 18,

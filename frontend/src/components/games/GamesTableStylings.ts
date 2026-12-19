@@ -53,6 +53,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  actions: { flexDirection: "row", gap: 8 },
   sortTrigger: {
     flexDirection: "row",
     alignItems: "center",
