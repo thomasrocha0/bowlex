@@ -1,20 +1,46 @@
 const PINS = 10;
+export const ALL_PINS_MASK = (1 << PINS) - 1;
 
 /** Pin numbers as the bowler sees the rack, back row first. */
 export const PIN_ROWS: readonly (readonly number[])[] = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
 
-/** A leave is valid when it lists exactly the pins the frame's first roll didn't knock down. */
-export function isValidLeave(rolls: number[], leave: number[]): boolean {
+/**
+ * A leave is a 10-bit mask of the pins still standing after the first roll:
+ * bit (n - 1) set = pin n left, so the 1 pin is 1 and the 10 pin is 512.
+ * 0 means nothing was left (a strike).
+ */
+export function pinBit(pin: number): number {
+  return 1 << (pin - 1);
+}
+
+export function hasPin(leave: number, pin: number): boolean {
+  return (leave & pinBit(pin)) !== 0;
+}
+
+export function togglePin(leave: number, pin: number): number {
+  return leave ^ pinBit(pin);
+}
+
+export function setPin(leave: number, pin: number, selected: boolean): number {
+  return selected ? leave | pinBit(pin) : leave & ~pinBit(pin);
+}
+
+export function countPins(leave: number): number {
+  let count = 0;
+  for (let bits = leave; bits; bits &= bits - 1) count++;
+  return count;
+}
+
+/** A leave is valid when it marks exactly as many pins as the frame's first roll left standing. */
+export function isValidLeave(rolls: number[], leave: number): boolean {
   if (rolls.length === 0) return false;
-  const distinct = new Set(leave);
-  if (distinct.size !== leave.length) return false;
-  if (leave.some((pin) => !Number.isInteger(pin) || pin < 1 || pin > PINS)) return false;
-  return leave.length === PINS - rolls[0];
+  if (!Number.isInteger(leave) || leave < 0 || leave > ALL_PINS_MASK) return false;
+  return countPins(leave) === PINS - rolls[0];
 }
 
 export interface LeaveCheckGame {
   frames: number[][];
-  leaves: number[][];
+  leaves: number[];
   trackLeaves: boolean;
 }
 
@@ -23,18 +49,10 @@ export function findFirstInvalidLeave(games: LeaveCheckGame[]): { gameIndex: num
   for (const [gameIndex, game] of games.entries()) {
     if (!game.trackLeaves) continue;
     for (const [frameIndex, rolls] of game.frames.entries()) {
-      if (!isValidLeave(rolls, game.leaves[frameIndex] ?? [])) return { gameIndex, frameIndex };
+      if (!isValidLeave(rolls, game.leaves[frameIndex] ?? 0)) return { gameIndex, frameIndex };
     }
   }
   return null;
-}
-
-export function togglePin(leave: number[], pin: number): number[] {
-  return leave.includes(pin) ? leave.filter((p) => p !== pin) : [...leave, pin].sort((a, b) => a - b);
-}
-
-export function setPin(leave: number[], pin: number, selected: boolean): number[] {
-  return leave.includes(pin) === selected ? leave : togglePin(leave, pin);
 }
 
 /**

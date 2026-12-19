@@ -14,9 +14,9 @@ interface GameInputProps {
   onChangeBoxChars: (frameIndex: number, boxes: string[]) => void;
   trackLeaves: boolean;
   onChangeTrackLeaves: (value: boolean) => void;
-  /** 10 entries, the pins left standing after each frame's first roll. */
-  leaves: number[][];
-  onChangeLeave: (frameIndex: number, leave: number[]) => void;
+  /** 10 entries, each a bitmask of the pins left standing after that frame's first roll. */
+  leaves: number[];
+  onChangeLeave: (frameIndex: number, leave: number) => void;
   /** Frame to outline as the first bad leave, if any. */
   highlightedFrameIndex?: number;
 }

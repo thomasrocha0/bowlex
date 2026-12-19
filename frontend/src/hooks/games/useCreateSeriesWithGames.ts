@@ -12,8 +12,8 @@ interface CreateSeriesWithGamesInput {
 
 export type SeriesFrameInput = {
   rolls: number[];
-  /** Pins left after the first roll; null when the game isn't tracking leaves. */
-  leave: number[] | null;
+  /** Bitmask of pins left after the first roll (see lib/pinLeaves); null when the game isn't tracking leaves. */
+  leave: number | null;
 };
 
 /**

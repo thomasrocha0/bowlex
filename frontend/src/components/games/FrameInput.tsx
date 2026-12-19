@@ -29,8 +29,8 @@ interface FrameInputProps {
   registerBoxRef: (boxIndex: number, el: TextInput | null) => void;
   disabled?: boolean;
   /** Pins left after the first roll; omit to hide the pin leave input (game isn't tracking leaves). */
-  leave?: number[];
-  onChangeLeave?: (leave: number[]) => void;
+  leave?: number;
+  onChangeLeave?: (leave: number) => void;
   /** Outlines the whole frame as the one to fix (first bad leave on submit). */
   highlighted?: boolean;
 }
@@ -119,7 +119,7 @@ export function FrameInput({
       <Text style={[styles.score, { fontSize: sizeStyle.scoreFontSize }]} numberOfLines={1}>
         {frameScore ?? ""}
       </Text>
-      {leave && (
+      {leave !== undefined && (
         <PinLeaveInput
           scale={scale}
           leave={leave}

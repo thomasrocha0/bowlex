@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { PanResponder, Pressable, View, type GestureResponderEvent } from "react-native";
-import { PIN_ROWS, pinAtPoint, setPin, togglePin } from "../../lib/pinLeaves";
+import { PIN_ROWS, hasPin, pinAtPoint, setPin, togglePin } from "../../lib/pinLeaves";
 import { pinLeaveSizes, styles } from "./PinLeaveInputStylings";
 
 interface PinLeaveInputProps {
   scale: number;
-  /** Pins left standing after the frame's first roll. */
-  leave: number[];
-  onChangeLeave: (leave: number[]) => void;
+  /** Bitmask of pins left standing after the frame's first roll (see lib/pinLeaves). */
+  leave: number;
+  onChangeLeave: (leave: number) => void;
   disabled?: boolean;
 }
 
@@ -32,7 +32,7 @@ export function PinLeaveInput({ scale, leave, onChangeLeave, disabled }: PinLeav
   const suppressNextPress = useRef(false);
   const drag = useRef<{
     origin: { x: number; y: number } | null;
-    working: number[];
+    working: number;
     paintSelected: boolean | null;
     visited: Set<number>;
     pending: { pageX: number; pageY: number }[];
@@ -46,7 +46,7 @@ export function PinLeaveInput({ scale, leave, onChangeLeave, disabled }: PinLeav
     if (pin === null || state.visited.has(pin)) return;
 
     state.visited.add(pin);
-    state.paintSelected ??= !state.working.includes(pin);
+    state.paintSelected ??= !hasPin(state.working, pin);
     state.working = setPin(state.working, pin, state.paintSelected);
     onChangeLeave(state.working);
   };
@@ -112,7 +112,7 @@ export function PinLeaveInput({ scale, leave, onChangeLeave, disabled }: PinLeav
       {PIN_ROWS.map((row) => (
         <View key={row[0]} style={[styles.row, { gap }]}>
           {row.map((pin) => {
-            const selected = leave.includes(pin);
+            const selected = hasPin(leave, pin);
             return (
               <Pressable
                 key={pin}

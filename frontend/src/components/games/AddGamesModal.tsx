@@ -36,8 +36,8 @@ function emptyGameBoxChars(): string[][] {
   return Array.from({ length: 10 }, emptyFrameBoxes);
 }
 
-function emptyGameLeaves(): number[][] {
-  return Array.from({ length: 10 }, () => []);
+function emptyGameLeaves(): number[] {
+  return Array.from({ length: 10 }, () => 0);
 }
 
 function resizeTo<T>(prev: T[], length: number, makeEmpty: () => T): T[] {
@@ -54,7 +54,7 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   const [gamesBoxChars, setGamesBoxChars] = useState<string[][][]>(() =>
     Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameBoxChars)
   );
-  const [gamesLeaves, setGamesLeaves] = useState<number[][][]>(() =>
+  const [gamesLeaves, setGamesLeaves] = useState<number[][]>(() =>
     Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameLeaves)
   );
   // undefined = the game follows the user's "ask for pin leaves" preference
@@ -93,7 +93,7 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
     );
   };
 
-  const handleChangeLeave = (gameIndex: number, frameIndex: number, leave: number[]) => {
+  const handleChangeLeave = (gameIndex: number, frameIndex: number, leave: number) => {
     setGamesLeaves((prev) =>
       prev.map((game, gi) =>
         gi !== gameIndex ? game : game.map((frame, fi) => (fi !== frameIndex ? frame : leave))

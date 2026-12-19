@@ -76,7 +76,7 @@ export type Database = {
           frame_number: number
           game_id: string
           id: string
-          leave: number[] | null
+          leave: number | null
           rolls: number[]
         }
         Insert: {
@@ -84,7 +84,7 @@ export type Database = {
           frame_number: number
           game_id: string
           id?: string
-          leave?: number[] | null
+          leave?: number | null
           rolls: number[]
         }
         Update: {
@@ -92,7 +92,7 @@ export type Database = {
           frame_number?: number
           game_id?: string
           id?: string
-          leave?: number[] | null
+          leave?: number | null
           rolls?: number[]
         }
         Relationships: [
@@ -414,7 +414,7 @@ export type Database = {
         Returns: boolean
       }
       is_valid_frame_leave: {
-        Args: { p_leave: number[]; p_rolls: number[] }
+        Args: { p_leave: number; p_rolls: number[] }
         Returns: boolean
       }
       is_valid_frame_rolls: {

@@ -4,9 +4,10 @@ import type { Db } from "../lib/supabase.js";
 
 const roll = z.number().int().min(0).max(10);
 const rolls = z.array(roll).min(1).max(3);
-const pin = z.number().int().min(1).max(10);
+// Bit (n - 1) set = pin n left standing after the first roll.
+const leaveMask = z.number().int().min(0).max(1023);
 // A bare rolls array is still accepted and saved with an untracked (null) leave.
-const frame = z.union([rolls, z.object({ rolls, leave: z.array(pin).max(10).nullable() }).strict()]);
+const frame = z.union([rolls, z.object({ rolls, leave: leaveMask.nullable() }).strict()]);
 
 /**
  * Shape check only. The database re-validates every roll and leave against the
