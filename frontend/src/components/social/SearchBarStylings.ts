@@ -10,7 +10,7 @@ export const searchBarColors = {
 
 export const styles = StyleSheet.create({
   input: {
-    width: 200,
+    width: '100%',
     borderWidth: 1,
     borderColor: searchBarColors.border,
     borderRadius: 8,

@@ -4,11 +4,21 @@ A mobile app for tracking bowling scores, stats, and league play, built with Rea
 
 This project is in early planning/scaffolding — this file describes the intended architecture and will be updated as implementation decisions are finalized.
 
+## Repository Layout
+
+Two independent npm packages; run `npm run dev` inside each:
+
+- `frontend/` — the Expo app (`frontend/src/...`)
+- `backend/` — the API server (`backend/src/...`) plus the Supabase project (`backend/supabase/migrations`, `config.toml`). `npm run dev` here starts local Supabase (Docker) and then the API.
+
+Database types are generated into both packages by `npm run gen:types` in `backend/`; neither package imports source files from the other.
+
 ## Tech Stack
 
 - **Client**: React Native via Expo (managed workflow), TypeScript
+- **API server**: Node + Express 5 + TypeScript (run with `tsx`), Zod for request validation. The client talks to this API, not to Supabase directly. One router + service module per area: auth, profiles, friends (incl. blocks), games, stats.
 - **Navigation**: React Navigation
-- **Server state / caching**: TanStack Query (React Query) over the Supabase client
+- **Server state / caching**: TanStack Query (React Query) over the backend API
 - **Local UI state**: Zustand
 - **Validation**: Zod
 - **Backend**: Supabase (Postgres, Auth, Row Level Security, Realtime, Storage)
@@ -72,5 +82,6 @@ Bowling alleys often have poor connectivity. V1 relies on React Query's cache an
 ## Conventions
 
 - TypeScript everywhere; no implicit `any`.
-- Data access goes through React Query hooks (e.g. `useGames`, `useCreateGame`, `useFriends`, `useFriendRequests`, `useSendFriendRequest`, `useAcceptFriendRequest`, `useRemoveFriendship`, `useBlockUser`, `useFriendStats`) wrapping the typed Supabase client — no direct Supabase calls scattered in components.
+- Data access goes through React Query hooks (e.g. `useGames`, `useCreateGame`, `useFriends`, `useFriendRequests`, `useSendFriendRequest`, `useAcceptFriendRequest`, `useRemoveFriendship`, `useBlockUser`, `useFriendStats`) — no data calls scattered in components. Target: hooks call the backend API. In transition: the existing hooks still wrap the Supabase client directly until they're migrated.
+- The backend queries Supabase **as the calling user** (forwarding their access token with the anon key), never with the service-role key, so RLS, `auth.uid()` in RPCs, and block invisibility stay enforced in the database. The backend derives the user's id from the token; it never trusts a profile id from the request for ownership.
 - Keep scoring/stat calculation logic in plain, unit-testable functions separate from UI components.

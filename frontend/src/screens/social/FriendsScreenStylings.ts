@@ -15,6 +15,12 @@ export const styles = StyleSheet.create({
     gap: 12, 
     alignItems: "center" 
   },
+  searchLabel: {
+    fontSize: 14,
+    fontWeight: "700",
+    width: 90,
+    color: Palette["grey-700"],
+  },
   searchOverlay: {
     position: "absolute",
     top: "100%",
