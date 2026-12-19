@@ -1,7 +1,19 @@
+/**
+ * Brand colors and their roles:
+ * - yale-blue: main accent (primary buttons, scores, stat values, active tabs)
+ * - teal: secondary interactive accents (links, steppers, close)
+ * - pale-sky: soft surfaces (inactive tabs/dropdowns, secondary buttons)
+ * - scarlet: decorative trim (frame and tile borders, info icon)
+ * - ruby-red: errors and destructive actions
+ * Greys and white are neutrals for body text and backgrounds.
+ */
 export const Palette = {
-  "red-500": "#dc2626",
-  "red-500-o": "#dc2626be",
-  "blue-600": "#2563eb",
+  "yale-blue": "#053c5e",
+  teal: "#1f7a8c",
+  "pale-sky": "#bfdbf7",
+  scarlet: "#db222a",
+  "scarlet-o": "#db222abe",
+  "ruby-red": "#a31621",
   "grey-25": "#fcfbfb",
   "grey-50": "#f7f6f6",
   "grey-100": "#e3e2e2",

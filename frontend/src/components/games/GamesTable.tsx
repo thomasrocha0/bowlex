@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { calculateGameScore } from "../../lib/scoring";
 import { sortedRolls } from "../../lib/stats";
 import { sortGames, type GamesSortOption } from "../../lib/gamesSort";
 import type { GameWithFrames } from "../../types";
+import { Button } from "../Button";
 import { GameDisplay } from "./GameDisplay";
 import { styles } from "./GamesTableStylings";
 
@@ -14,14 +15,20 @@ const SORT_OPTIONS: { value: GamesSortOption; label: string }[] = [
   { value: "lowScore", label: "Low Score" },
 ];
 
+/** Below this width, score and date move to their own row under the frames. */
+const STACKED_LAYOUT_MAX_WIDTH = 600;
+
 interface GamesTableProps {
   games: GameWithFrames[];
   sort: GamesSortOption;
   onSortChange: (sort: GamesSortOption) => void;
+  onAddGames: () => void;
 }
 
-export function GamesTable({ games, sort, onSortChange }: GamesTableProps) {
+export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTableProps) {
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const isStacked = width < STACKED_LAYOUT_MAX_WIDTH;
   const sortedGames = sortGames(games, sort);
   const selectedOption = SORT_OPTIONS.find((option) => option.value === sort);
 
@@ -37,6 +44,7 @@ export function GamesTable({ games, sort, onSortChange }: GamesTableProps) {
           <Text style={styles.sortTriggerLabel}>{selectedOption?.label}</Text>
           <Text style={styles.sortTriggerChevron}>{isSortOpen ? "▲" : "▼"}</Text>
         </TouchableOpacity>
+        <Button label="Add Games" size="small" onPress={onAddGames} />
       </View>
 
       {isSortOpen && (
@@ -60,11 +68,27 @@ export function GamesTable({ games, sort, onSortChange }: GamesTableProps) {
           const frames = sortedRolls(game);
           const score = frames.length === 10 ? calculateGameScore(frames) : null;
           const bowledAt = game.series?.bowled_at ?? game.created_at;
+          const dateLabel = new Date(bowledAt).toLocaleDateString();
+
+          if (isStacked) {
+            return (
+              <View key={game.id} style={styles.stackedRow}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <GameDisplay frames={frames} scale={1} />
+                </ScrollView>
+                <View style={styles.stackedMeta}>
+                  <Text style={styles.score}>{score ?? "--"}</Text>
+                  <Text style={styles.stackedDate}>{dateLabel}</Text>
+                </View>
+              </View>
+            );
+          }
+
           return (
             <ScrollView key={game.id} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
               <View style={styles.rowMeta}>
                 <Text style={styles.score}>{score ?? "--"}</Text>
-                <Text style={styles.date}>{new Date(bowledAt).toLocaleDateString()}</Text>
+                <Text style={styles.date}>{dateLabel}</Text>
               </View>
               <GameDisplay frames={frames} scale={1} />
             </ScrollView>

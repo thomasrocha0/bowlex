@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { Button } from "../../components/Button";
+import { ActivityIndicator, View } from "react-native";
 import { AddGamesModal } from "../../components/games/AddGamesModal";
 import { GamesTable } from "../../components/games/GamesTable";
 import { useGames } from "../../hooks/games/useGames";
@@ -26,17 +25,10 @@ export function GamesListScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Games</Text>
-        <Button label="Add Games" size="small" onPress={() => setModalVisible(true)} />
-      </View>
-
       {isLoading ? (
         <ActivityIndicator style={styles.loading} color={gamesListScreenColors.loadingIndicator} />
-      ) : games.length === 0 ? (
-        <Text style={styles.emptyMessage}>No games logged.</Text>
       ) : (
-        <GamesTable games={games} sort={sort} onSortChange={setSort} />
+        <GamesTable games={games} sort={sort} onSortChange={setSort} onAddGames={() => setModalVisible(true)} />
       )}
 
       <AddGamesModal visible={modalVisible} profileId={profileId} onClose={() => setModalVisible(false)} />

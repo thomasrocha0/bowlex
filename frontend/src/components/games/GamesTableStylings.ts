@@ -2,14 +2,14 @@ import { StyleSheet } from "react-native";
 import { Palette } from "../Palette";
 
 export const gamesTableColors = {
-  fontInactive: Palette["grey-500"],
+  fontInactive: Palette["yale-blue"],
   fontActive: Palette["white"],
-  score: Palette["blue-600"],
+  score: Palette["yale-blue"],
   date: Palette["grey-500"],
   rowBorder: Palette["grey-100"],
   empty: Palette["grey-500"],
-  backgroundActive: Palette["blue-600"],
-  backgroundInactive: Palette["grey-200"],
+  backgroundActive: Palette["yale-blue"],
+  backgroundInactive: Palette["pale-sky"],
   menuBackground: Palette["white"],
 };
 
@@ -20,7 +20,8 @@ export const styles = StyleSheet.create({
   },
   sortRow: {
     flexDirection: "row",
-    justifyContent: "flex-start",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   sortTrigger: {
     flexDirection: "row",
@@ -91,5 +92,17 @@ export const styles = StyleSheet.create({
   rowMeta: { width: 45, alignItems: "center", gap: 2 },
   score: { fontSize: 18, fontWeight: "700", color: gamesTableColors.score },
   date: { fontSize: 9, color: gamesTableColors.date },
+  stackedRow: {
+    gap: 6,
+    borderBottomWidth: 0.1,
+    borderBottomColor: gamesTableColors.rowBorder,
+    paddingBottom: 12,
+  },
+  stackedMeta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  stackedDate: { fontSize: 12, color: gamesTableColors.date },
   empty: { color: gamesTableColors.empty, textAlign: "center", marginTop: 24 },
 });

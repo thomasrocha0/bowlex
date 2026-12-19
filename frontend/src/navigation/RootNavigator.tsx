@@ -1,4 +1,5 @@
-import { NavigationContainer } from "@react-navigation/native";
+import { DefaultTheme, NavigationContainer, type Theme } from "@react-navigation/native";
+import { Palette } from "../components/Palette";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SignInScreen } from "../screens/auth/SignInScreen";
 import { SignUpScreen } from "../screens/auth/SignUpScreen";
@@ -10,13 +11,19 @@ import type { RootStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** Brand colors for the tab bar and headers (otherwise React Navigation's default blue). */
+const navigationTheme: Theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, primary: Palette["yale-blue"], notification: Palette["ruby-red"] },
+};
+
 export function RootNavigator() {
   const { session, loading } = useSession();
 
   if (loading) return null;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator>
         {session ? (
           <>

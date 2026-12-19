@@ -2,9 +2,9 @@ import { StyleSheet } from "react-native";
 import { Palette } from "./Palette";
 
 export const infoPopoverColors = {
-  icon: Palette["red-500"],
+  icon: Palette.scarlet,
   background: Palette.white,
-  border: Palette["red-500"],
+  border: Palette.scarlet,
   text: Palette["grey-800"],
 };
 
