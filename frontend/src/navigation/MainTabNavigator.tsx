@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BowlingIcon } from "../components/icons/BowlingIcon";
+import { ScreenLayout } from "../components/ScreenLayout";
 import { useScreenSize } from "../hooks/useScreenSize";
 import { StatsScreen } from "../screens/stats/StatsScreen";
 import { GamesListScreen } from "../screens/games/GamesListScreen";
@@ -43,14 +44,7 @@ function getTab(name: keyof MainTabParamList): HeaderTab {
   return tab;
 }
 
-/**
- * Height of the icon + label area, before the safe-area inset and extra padding.
- * React Navigation's default (49) is too short: each tab item needs 5px padding
- * top and bottom, a 28px icon box and a ~13-15px label, so labels got clipped.
- * 58 fits that with room for slightly larger system fonts.
- */
 const TAB_BAR_CONTENT_HEIGHT = 58;
-/** Extra space below the tab icons and labels. */
 const EXTRA_BOTTOM_PADDING = 8;
 
 export function MainTabNavigator() {
@@ -59,12 +53,11 @@ export function MainTabNavigator() {
 
   return (
     <Tab.Navigator
+      screenLayout={({ children }) => <ScreenLayout>{children}</ScreenLayout>}
       screenOptions={({ route, navigation }) => ({
         title: getTab(route.name).title,
+        headerTitleAlign: isDesktop ? "left" : "center",
         tabBarIcon: getTab(route.name).renderIcon,
-        // On desktop the bottom bar is hidden and the header row holds the tabs on
-        // the left and the page title on the right. `title` stays set so web still
-        // gets a document title; only the default title slot is emptied.
         ...(isDesktop && {
           headerLeft: () => (
             <HeaderTabBar tabs={TABS} activeTab={route.name} onSelect={(name) => navigation.navigate(name)} />

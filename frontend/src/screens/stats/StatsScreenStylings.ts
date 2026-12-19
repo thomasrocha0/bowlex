@@ -13,7 +13,6 @@ export const styles = StyleSheet.create({
   container: {
     flexDirection: "column",
     justifyContent: "flex-start",
-    flexWrap: "wrap",
     gap: 10,
     paddingVertical: 20,
   },
@@ -25,7 +24,6 @@ export const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   chartContainer: {
-    alignItems: "center",
     paddingHorizontal: 10,
   },
   title: { fontSize: 20, fontWeight: "600" },

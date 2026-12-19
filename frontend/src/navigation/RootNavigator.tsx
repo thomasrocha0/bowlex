@@ -1,5 +1,6 @@
 import { DefaultTheme, NavigationContainer, type Theme } from "@react-navigation/native";
 import { Palette } from "../components/Palette";
+import { ScreenLayout } from "../components/ScreenLayout";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SignInScreen } from "../screens/auth/SignInScreen";
 import { SignUpScreen } from "../screens/auth/SignUpScreen";
@@ -24,7 +25,11 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenLayout={({ route, children }) =>
+          route.name === "Main" ? children : <ScreenLayout>{children}</ScreenLayout>
+        }
+      >
         {session ? (
           <>
             <Stack.Screen name="Main" component={MainTabNavigator} options={{ headerShown: false }} />

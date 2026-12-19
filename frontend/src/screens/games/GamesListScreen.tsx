@@ -4,13 +4,11 @@ import { AddGamesModal } from "../../components/games/AddGamesModal";
 import { GamesTable } from "../../components/games/GamesTable";
 import { useGames } from "../../hooks/games/useGames";
 import { useSession } from "../../hooks/auth/useSession";
-import { useScreenSize } from "../../hooks/useScreenSize";
 import type { GamesSortOption } from "../../lib/gamesSort";
 import { useGamesStore } from "../../store/useGamesStore";
 import { styles, gamesListScreenColors } from "./GamesListScreenStylings";
 
 export function GamesListScreen() {
-  const screenSize = useScreenSize();
   const { session } = useSession();
   const profileId = session?.user.id ?? "";
   const { data: fetchedGames, isLoading } = useGames(profileId);
@@ -26,13 +24,7 @@ export function GamesListScreen() {
   const [sort, setSort] = useState<GamesSortOption>("mostRecent");
 
   return (
-    <View
-      style={[
-        styles.container,
-        screenSize === "mobile" && styles.containerMobile,
-        screenSize === "desktop" && styles.containerDesktop,
-      ]}
-    >
+    <View style={styles.container}>
       {isLoading ? (
         <ActivityIndicator style={styles.loading} color={gamesListScreenColors.loadingIndicator} />
       ) : (
