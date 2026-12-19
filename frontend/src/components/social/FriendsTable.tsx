@@ -24,7 +24,7 @@ interface FriendsTableProps {
 }
 
 const EMPTY_MESSAGES: Record<FriendsTableMode, string> = {
-  friends: "No friends yet -- search above to add one.",
+  friends: "No friends yet. Search above to add one.",
   pendingIncoming: "No incoming requests.",
   pendingOutgoing: "No outgoing requests.",
   blocked: "No blocked users.",

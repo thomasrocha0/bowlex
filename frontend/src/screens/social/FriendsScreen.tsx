@@ -169,7 +169,6 @@ export function FriendsScreen() {
     // dropdown flash open and immediately close again.
     <Pressable style={styles.container} onPress={() => setSearchQuery("")}>
       <View style={styles.searchWrapper}>
-        <Text style={styles.searchLabel}>Find Users</Text>
         <SearchBar
           value={globalSearch}
           onChangeText={setGlobalSearch}

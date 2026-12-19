@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
     borderColor: friendsTableColors.border,
     borderWidth: 1,
     borderRadius: 8,
+    overflow: "hidden",
   },
   empty: {
     color: friendsTableColors.empty,
