@@ -3,7 +3,8 @@
  * - yale-blue: main accent (primary buttons, scores, stat values, active tabs)
  * - teal: secondary interactive accents (links, steppers, close)
  * - pale-sky: soft surfaces (inactive tabs/dropdowns, secondary buttons)
- * - scarlet: decorative trim (frame and tile borders, info icon)
+ * - scarlet: decorative trim (frame and tile borders, info icon); scarlet-o is
+ *   a 75%-opacity version for lighter lines (dividers inside a frame)
  * - ruby-red: errors and destructive actions
  * Greys and white are neutrals for body text and backgrounds.
  */
@@ -12,7 +13,7 @@ export const Palette = {
   teal: "#1f7a8c",
   "pale-sky": "#bfdbf7",
   scarlet: "#db222a",
-  "scarlet-o": "#db222abe",
+  "scarlet-o": "#db222abf",
   "ruby-red": "#a31621",
   "grey-25": "#fcfbfb",
   "grey-50": "#f7f6f6",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { calculateGameScore } from "../../lib/scoring";
 import { sortedRolls } from "../../lib/stats";
@@ -6,7 +6,9 @@ import { sortGames, type GamesSortOption } from "../../lib/gamesSort";
 import type { GameWithFrames } from "../../types";
 import { Button } from "../Button";
 import { GameDisplay } from "./GameDisplay";
-import { styles } from "./GamesTableStylings";
+import { getFrameScale } from "./FrameDisplayStylings";
+import { useScreenSize } from "../../hooks/useScreenSize";
+import { createGameMetaStyles, styles } from "./GamesTableStylings";
 
 const SORT_OPTIONS: { value: GamesSortOption; label: string }[] = [
   { value: "mostRecent", label: "Most Recent" },
@@ -15,8 +17,6 @@ const SORT_OPTIONS: { value: GamesSortOption; label: string }[] = [
   { value: "lowScore", label: "Low Score" },
 ];
 
-/** Below this width, score and date move to their own row under the frames. */
-const STACKED_LAYOUT_MAX_WIDTH = 600;
 
 interface GamesTableProps {
   games: GameWithFrames[];
@@ -28,7 +28,11 @@ interface GamesTableProps {
 export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTableProps) {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const { width } = useWindowDimensions();
-  const isStacked = width < STACKED_LAYOUT_MAX_WIDTH;
+  const isMobile = useScreenSize() === "mobile";
+  // On mobile, score and date move to their own row under the frames.
+  const isStacked = isMobile;
+  const frameScale = getFrameScale(width);
+  const metaStyles = useMemo(() => createGameMetaStyles(frameScale), [frameScale]);
   const sortedGames = sortGames(games, sort);
   const selectedOption = SORT_OPTIONS.find((option) => option.value === sort);
 
@@ -38,7 +42,7 @@ export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTable
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isMobile && styles.containerMobile]}>
       <View style={styles.sortRow}>
         <TouchableOpacity style={styles.sortTrigger} onPress={() => setIsSortOpen((open) => !open)}>
           <Text style={styles.sortTriggerLabel}>{selectedOption?.label}</Text>
@@ -73,25 +77,32 @@ export function GamesTable({ games, sort, onSortChange, onAddGames }: GamesTable
           if (isStacked) {
             return (
               <View key={game.id} style={styles.stackedRow}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <GameDisplay frames={frames} scale={1} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.centeredGame}>
+                  <GameDisplay frames={frames} scale={frameScale} />
                 </ScrollView>
                 <View style={styles.stackedMeta}>
-                  <Text style={styles.score}>{score ?? "--"}</Text>
-                  <Text style={styles.stackedDate}>{dateLabel}</Text>
+                  <Text style={metaStyles.score}>{score ?? "--"}</Text>
+                  <Text style={metaStyles.stackedDate}>{dateLabel}</Text>
                 </View>
               </View>
             );
           }
 
           return (
-            <ScrollView key={game.id} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-              <View style={styles.rowMeta}>
-                <Text style={styles.score}>{score ?? "--"}</Text>
-                <Text style={styles.date}>{dateLabel}</Text>
+            <View key={game.id} style={styles.row}>
+              <View style={metaStyles.rowMeta}>
+                <Text style={metaStyles.score}>{score ?? "--"}</Text>
+                <Text style={metaStyles.date}>{dateLabel}</Text>
               </View>
-              <GameDisplay frames={frames} scale={1} />
-            </ScrollView>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.gameScroll}
+                contentContainerStyle={styles.centeredGame}
+              >
+                <GameDisplay frames={frames} scale={frameScale} />
+              </ScrollView>
+            </View>
           );
         })}
       </ScrollView>
