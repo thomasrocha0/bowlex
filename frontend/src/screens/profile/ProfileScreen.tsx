@@ -1,8 +1,8 @@
-import { Switch, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useSignOut } from "../../hooks/auth/useSignOut";
 import { useUserSettings } from "../../hooks/settings/useUserSettings";
 import { useUpdateUserSettings } from "../../hooks/settings/useUpdateUserSettings";
-import { Palette } from "../../components/Palette";
+import { Toggle } from "../../components/Toggle";
 import { styles } from "./ProfileScreenStylings";
 
 export function ProfileScreen() {
@@ -15,13 +15,10 @@ export function ProfileScreen() {
       <Text style={styles.title}>Profile</Text>
       <View style={styles.settingRow}>
         <Text style={styles.settingLabel}>Automatically ask for pin leaves</Text>
-        <Switch
+        <Toggle
           value={settings.ask_for_leaves}
           disabled={isLoading || !profileId}
           onValueChange={(value) => updateSettings.mutate({ ask_for_leaves: value })}
-          trackColor={{ false: Palette["grey-300"], true: Palette.teal }}
-          thumbColor={Palette.white}
-          {...({ activeThumbColor: Palette.white } as object)}
           accessibilityLabel="Automatically ask for pin leaves"
         />
       </View>

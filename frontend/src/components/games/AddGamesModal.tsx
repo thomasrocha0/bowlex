@@ -5,6 +5,8 @@ import { Modal } from "../Modal";
 import { parseGameInput } from "../../lib/frameNotation";
 import { DEFAULT_GAME_COUNT, MAX_GAMES_PER_SERIES } from "../../lib/gamesConfig";
 import { useCreateSeriesWithGames } from "../../hooks/games/useCreateSeriesWithGames";
+import { useAskForLeaves } from "../../hooks/settings/useUserSettings";
+import { findFirstInvalidLeave } from "../../lib/pinLeaves";
 import { GameInput } from "./GameInput";
 import { styles } from "./AddGamesModalStylings";
 
@@ -33,6 +35,16 @@ function emptyGameBoxChars(): string[][] {
   return Array.from({ length: 10 }, emptyFrameBoxes);
 }
 
+function emptyGameLeaves(): number[][] {
+  return Array.from({ length: 10 }, () => []);
+}
+
+function resizeTo<T>(prev: T[], length: number, makeEmpty: () => T): T[] {
+  if (prev.length === length) return prev;
+  if (prev.length < length) return [...prev, ...Array.from({ length: length - prev.length }, makeEmpty)];
+  return prev.slice(0, length);
+}
+
 export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProps) {
   const [gameCount, setGameCount] = useState(DEFAULT_GAME_COUNT);
   const [bowledAtInput, setBowledAtInput] = useState(todayIsoDate);
@@ -41,6 +53,13 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
   const [gamesBoxChars, setGamesBoxChars] = useState<string[][][]>(() =>
     Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameBoxChars)
   );
+  const [gamesLeaves, setGamesLeaves] = useState<number[][][]>(() =>
+    Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameLeaves)
+  );
+  // undefined = the game follows the user's "ask for pin leaves" preference
+  const [trackLeavesOverrides, setTrackLeavesOverrides] = useState<(boolean | undefined)[]>([]);
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const askForLeaves = useAskForLeaves();
   const createSeries = useCreateSeriesWithGames();
 
   const isDateValid = isValidDateString(bowledAtInput);
@@ -48,13 +67,9 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
 
   // Resize the draft to match the chosen game count, preserving already-typed games.
   useEffect(() => {
-    setGamesBoxChars((prev) => {
-      if (prev.length === gameCount) return prev;
-      if (prev.length < gameCount) {
-        return [...prev, ...Array.from({ length: gameCount - prev.length }, emptyGameBoxChars)];
-      }
-      return prev.slice(0, gameCount);
-    });
+    setGamesBoxChars((prev) => resizeTo(prev, gameCount, emptyGameBoxChars));
+    setGamesLeaves((prev) => resizeTo(prev, gameCount, emptyGameLeaves));
+    setTrackLeavesOverrides((prev) => prev.slice(0, gameCount));
   }, [gameCount]);
 
   const resetDraft = () => {
@@ -62,6 +77,9 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
     setBowledAtInput(todayIsoDate());
     setIsDateTouched(false);
     setGamesBoxChars(Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameBoxChars));
+    setGamesLeaves(Array.from({ length: DEFAULT_GAME_COUNT }, emptyGameLeaves));
+    setTrackLeavesOverrides([]);
+    setHasAttemptedSubmit(false);
     createSeries.reset();
   };
 
@@ -73,19 +91,50 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
     );
   };
 
+  const handleChangeLeave = (gameIndex: number, frameIndex: number, leave: number[]) => {
+    setGamesLeaves((prev) =>
+      prev.map((game, gi) =>
+        gi !== gameIndex ? game : game.map((frame, fi) => (fi !== frameIndex ? frame : leave))
+      )
+    );
+  };
+
+  const handleChangeTrackLeaves = (gameIndex: number, value: boolean) => {
+    setTrackLeavesOverrides((prev) => {
+      const next = [...prev];
+      next[gameIndex] = value;
+      return next;
+    });
+  };
+
+  const trackLeavesByGame = gamesBoxChars.map((_, gi) => trackLeavesOverrides[gi] ?? askForLeaves);
   const parsedGames = gamesBoxChars.map((boxChars) => parseGameInput(boxChars));
+  const firstInvalidLeave = findFirstInvalidLeave(
+    parsedGames.map((game, gi) => ({
+      frames: game.runningFrames,
+      leaves: gamesLeaves[gi] ?? emptyGameLeaves(),
+      trackLeaves: trackLeavesByGame[gi],
+    }))
+  );
+  const leaveError = hasAttemptedSubmit ? firstInvalidLeave : null;
   const allGamesComplete = parsedGames.length > 0 && parsedGames.every((game) => game.isComplete);
   const canSubmit = allGamesComplete && isDateValid && Boolean(profileId) && !createSeries.isPending;
 
   const handleSubmit = () => {
     setIsDateTouched(true);
-    if (!canSubmit) return;
+    setHasAttemptedSubmit(true);
+    if (!canSubmit || firstInvalidLeave) return;
 
     createSeries.mutate(
       {
         profileId,
         bowledAt: new Date(bowledAtInput).toISOString(),
-        games: parsedGames.map((game) => game.runningFrames),
+        games: parsedGames.map((game, gi) =>
+          game.runningFrames.map((rolls, fi) => ({
+            rolls,
+            leave: trackLeavesByGame[gi] ? gamesLeaves[gi][fi] : null,
+          }))
+        ),
       },
       {
         onSuccess: () => {
@@ -136,9 +185,19 @@ export function AddGamesModal({ visible, profileId, onClose }: AddGamesModalProp
             gameNumber={gameIndex + 1}
             boxChars={boxChars}
             onChangeBoxChars={(frameIndex, boxes) => handleChangeBoxChars(gameIndex, frameIndex, boxes)}
+            trackLeaves={trackLeavesByGame[gameIndex]}
+            onChangeTrackLeaves={(value) => handleChangeTrackLeaves(gameIndex, value)}
+            leaves={gamesLeaves[gameIndex] ?? emptyGameLeaves()}
+            onChangeLeave={(frameIndex, leave) => handleChangeLeave(gameIndex, frameIndex, leave)}
+            highlightedFrameIndex={leaveError?.gameIndex === gameIndex ? leaveError.frameIndex : undefined}
           />
         ))}
 
+        {leaveError && (
+          <Text style={styles.error}>
+            {`Game ${leaveError.gameIndex + 1}, frame ${leaveError.frameIndex + 1}: select the pins left standing after the first roll.`}
+          </Text>
+        )}
         {createSeries.isError && <Text style={styles.error}>{createSeries.error.message}</Text>}
       </ScrollView>
 

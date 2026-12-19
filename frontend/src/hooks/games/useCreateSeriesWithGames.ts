@@ -6,9 +6,15 @@ interface CreateSeriesWithGamesInput {
   profileId: string;
   /** ISO timestamp. */
   bowledAt: string;
-  /** One entry per game, each exactly 10 frames of numeric rolls. */
-  games: number[][][];
+  /** One entry per game, each exactly 10 frames. */
+  games: SeriesFrameInput[][];
 }
+
+export type SeriesFrameInput = {
+  rolls: number[];
+  /** Pins left after the first roll; null when the game isn't tracking leaves. */
+  leave: number[] | null;
+};
 
 /**
  * Calls the `create_series_with_games` Postgres function, which inserts the

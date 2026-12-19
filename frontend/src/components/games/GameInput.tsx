@@ -3,6 +3,7 @@ import { ScrollView, Text, TextInput, View } from "react-native";
 import { parseFrameInput, parseGameInput } from "../../lib/frameNotation";
 import { calculateFrameScores, calculateGameScore } from "../../lib/scoring";
 import { InfoPopover } from "../InfoPopover";
+import { Toggle } from "../Toggle";
 import { FrameInput } from "./FrameInput";
 import { styles } from "./GameInputStylings";
 
@@ -11,6 +12,13 @@ interface GameInputProps {
   /** 10 frames, each a fixed length-3 array of raw characters (unused slots are ""). */
   boxChars: string[][];
   onChangeBoxChars: (frameIndex: number, boxes: string[]) => void;
+  trackLeaves: boolean;
+  onChangeTrackLeaves: (value: boolean) => void;
+  /** 10 entries, the pins left standing after each frame's first roll. */
+  leaves: number[][];
+  onChangeLeave: (frameIndex: number, leave: number[]) => void;
+  /** Frame to outline as the first bad leave, if any. */
+  highlightedFrameIndex?: number;
 }
 
 /**
@@ -22,7 +30,16 @@ interface GameInputProps {
  * frames (parsed.runningFrames) is scored, and frames past the one currently
  * being entered stay locked, so the running game only ever grows in order.
  */
-export function GameInput({ gameNumber, boxChars, onChangeBoxChars }: GameInputProps) {
+export function GameInput({
+  gameNumber,
+  boxChars,
+  onChangeBoxChars,
+  trackLeaves,
+  onChangeTrackLeaves,
+  leaves,
+  onChangeLeave,
+  highlightedFrameIndex,
+}: GameInputProps) {
   const parsed = parseGameInput(boxChars);
   const frameScores = calculateFrameScores(parsed.runningFrames);
   const totalScore = calculateGameScore(parsed.runningFrames);
@@ -96,6 +113,14 @@ export function GameInput({ gameNumber, boxChars, onChangeBoxChars }: GameInputP
           {errorMessages.length > 0 && (
             <InfoPopover messages={errorMessages} label={`Why game ${gameNumber} is invalid`} />
           )}
+          <View style={styles.trackLeaves}>
+            <Text style={styles.trackLeavesLabel}>Track pin leaves</Text>
+            <Toggle
+              value={trackLeaves}
+              onValueChange={onChangeTrackLeaves}
+              accessibilityLabel={`Track pin leaves for game ${gameNumber}`}
+            />
+          </View>
         </View>
         <Text style={styles.totalScore}>{hasScore ? totalScore : "--"}</Text>
       </View>
@@ -121,6 +146,9 @@ export function GameInput({ gameNumber, boxChars, onChangeBoxChars }: GameInputP
                 inputRefs.current[index] ??= [];
                 inputRefs.current[index][boxIndex] = el;
               }}
+              leave={trackLeaves ? leaves[index] : undefined}
+              onChangeLeave={(next) => onChangeLeave(index, next)}
+              highlighted={index === highlightedFrameIndex}
             />
           ))}
         </View>

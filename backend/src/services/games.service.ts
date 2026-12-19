@@ -3,11 +3,14 @@ import { unwrap } from "../lib/db.js";
 import type { Db } from "../lib/supabase.js";
 
 const roll = z.number().int().min(0).max(10);
-const frame = z.array(roll).min(1).max(3);
+const rolls = z.array(roll).min(1).max(3);
+const pin = z.number().int().min(1).max(10);
+// A bare rolls array is still accepted and saved with an untracked (null) leave.
+const frame = z.union([rolls, z.object({ rolls, leave: z.array(pin).max(10).nullable() }).strict()]);
 
 /**
- * Shape check only. The create_series_with_games RPC re-validates every roll
- * against the full bowling rules, so the rules aren't duplicated here.
+ * Shape check only. The database re-validates every roll and leave against the
+ * full bowling rules, so the rules aren't duplicated here.
  */
 export const createSeriesSchema = z.object({
   bowledAt: z.iso.datetime({ offset: true }),

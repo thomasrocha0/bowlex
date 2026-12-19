@@ -1,7 +1,9 @@
 import { Text, TextInput, View } from "react-native";
 import { FRAME_BOX_CHAR_PATTERN, type FrameInputStatus } from "../../lib/frameNotation";
-import { styles, BASE_SIZES } from "./FrameInputStylings";
+import { styles, BASE_SIZES, BOX_GAP } from "./FrameInputStylings";
 import { frameColors } from "./FrameDisplayStylings";
+import { PinLeaveInput } from "./PinLeaveInput";
+import { pinLeaveRackWidth } from "./PinLeaveInputStylings";
 
 
 /** Everything GameInput already derives from parseFrameInput for one frame, bundled to keep FrameInputProps short. */
@@ -26,6 +28,11 @@ interface FrameInputProps {
   /** Lets the parent (GameInput) manage a cross-frame ref table so typing can advance focus into the next frame. */
   registerBoxRef: (boxIndex: number, el: TextInput | null) => void;
   disabled?: boolean;
+  /** Pins left after the first roll; omit to hide the pin leave input (game isn't tracking leaves). */
+  leave?: number[];
+  onChangeLeave?: (leave: number[]) => void;
+  /** Outlines the whole frame as the one to fix (first bad leave on submit). */
+  highlighted?: boolean;
 }
 
 
@@ -44,6 +51,9 @@ export function FrameInput({
   onBackspace,
   registerBoxRef,
   disabled,
+  leave,
+  onChangeLeave,
+  highlighted,
 }: FrameInputProps) {
   const { status, expectedBoxCount, filledBoxCount, error, frameScore } = frame;
   const sizeStyle = {
@@ -51,6 +61,9 @@ export function FrameInput({
     fontSize: BASE_SIZES.font * scale,
     scoreFontSize: BASE_SIZES.scoreFont * scale
   };
+  // Fixed regardless of whether the pin rack is shown, or whether the 10th frame has earned its third box.
+  const maxBoxCount = frameNumber === 10 ? 3 : 2;
+  const minWidth = Math.max(pinLeaveRackWidth(scale), maxBoxCount * sizeStyle.boxSize + (maxBoxCount - 1) * BOX_GAP);
   const isInvalid = status === "invalid" && Boolean(error);
   const borderColor = status === "invalid" ? frameColors.invalidBorder : frameColors.border;
 
@@ -73,7 +86,7 @@ export function FrameInput({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, styles.containerContentBox, { minWidth }, highlighted && styles.containerHighlighted]}>
       <Text style={styles.frameNumber}>{frameNumber}</Text>
       <View style={styles.boxesRow}>
         {Array.from({ length: expectedBoxCount }, (_, index) => (
@@ -106,6 +119,14 @@ export function FrameInput({
       <Text style={[styles.score, { fontSize: sizeStyle.scoreFontSize }]} numberOfLines={1}>
         {frameScore ?? ""}
       </Text>
+      {leave && (
+        <PinLeaveInput
+          scale={scale}
+          leave={leave}
+          onChangeLeave={(next) => onChangeLeave?.(next)}
+          disabled={disabled}
+        />
+      )}
       <Text
         style={[styles.error, !isInvalid && styles.errorHidden]}
         numberOfLines={1}
